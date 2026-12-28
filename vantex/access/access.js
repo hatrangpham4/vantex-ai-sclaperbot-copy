@@ -17,6 +17,7 @@ const brokerSearch = document.querySelector("#broker-search");
 const brokerOptionsList = document.querySelector("#broker-options");
 const selectedBrokerMark = document.querySelector("#broker-selected-mark");
 const selectedBrokerLabel = document.querySelector("#broker-selected-label");
+let verificationInProgress = false;
 
 const BROKER_OPTIONS = [
   ["aac", "AAC"],
@@ -533,7 +534,7 @@ themeToggle.addEventListener("click", () => {
 });
 
 accessCode.addEventListener("input", () => {
-  submitButton.disabled = !accessCode.value.trim();
+  submitButton.disabled = verificationInProgress || !accessCode.value.trim();
   feedback.textContent = "";
 });
 
@@ -570,5 +571,17 @@ guide.addEventListener("click", (event) => {
 
 accessForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  feedback.textContent = "Access-code verification is not connected in this preview.";
+  if (verificationInProgress) return;
+
+  verificationInProgress = true;
+  submitButton.disabled = true;
+  submitButton.textContent = "Verifying...";
+  feedback.textContent = "";
+
+  window.setTimeout(() => {
+    feedback.textContent = "That access code is not valid. Check it and try again.";
+    submitButton.textContent = "Sign in";
+    verificationInProgress = false;
+    submitButton.disabled = !accessCode.value.trim();
+  }, 700);
 });

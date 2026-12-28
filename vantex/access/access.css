@@ -1,30 +1,27 @@
 .access-screen {
-  --desk: #081321;
-  --panel: #111f31;
-  --raised: #17283d;
-  --line: rgba(154, 181, 211, 0.2);
-  --ink: #e8eff9;
-  --mute: #8997aa;
-  --accent: #65b4ec;
+  --desk: var(--color-desk);
+  --panel: var(--color-panel);
+  --raised: var(--color-raised);
+  --line: var(--color-line);
+  --ink: var(--color-ink);
+  --mute: var(--color-mute);
+  --accent: var(--color-accent);
   min-height: 100vh;
   max-width: 430px;
   margin: 0 auto;
   padding-bottom: 104px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(39, 112, 170, 0.14), transparent 27rem),
-    var(--desk);
   color: var(--ink);
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.24);
 }
 
 .access-screen[data-theme="light"] {
-  --desk: #edf3fa;
-  --panel: #fff;
-  --raised: #e4eef8;
-  --line: rgba(41, 72, 105, 0.18);
-  --ink: #192a3d;
-  --mute: #62748a;
-  --accent: #247dbd;
+  --color-desk: #edf3fa;
+  --color-panel: #fff;
+  --color-raised: #e4eef8;
+  --color-line: rgba(41, 72, 105, 0.18);
+  --color-ink: #192a3d;
+  --color-mute: #62748a;
+  --color-accent: #247dbd;
 }
 
 .access-page-header {
@@ -60,7 +57,7 @@
 .access-header-kicker {
   margin: 0 0 2px;
   color: var(--accent);
-  font-family: "Courier New", monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.19em;
 }
@@ -106,7 +103,17 @@
   cursor: pointer;
 }
 
-.access-theme-toggle svg {
+.access-theme-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.access-theme-icon svg {
   width: 20px;
   height: 20px;
 }
@@ -118,10 +125,32 @@
 }
 
 .access-intro {
-  padding: 17px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: linear-gradient(145deg, rgba(39, 74, 110, 0.34), var(--panel) 72%);
+  position: relative;
+  overflow: hidden;
+  animation: vantex-rise 620ms 80ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 19%, var(--color-line));
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-accent) 11%, var(--color-panel)),
+      var(--color-panel) 68%
+    );
+  padding: 0.9rem 1rem;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 color-mix(in srgb, white 5%, transparent);
+}
+
+.access-intro::after {
+  position: absolute;
+  width: 8rem;
+  height: 8rem;
+  right: -5.5rem;
+  top: -6.2rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
+  border-radius: 999px;
+  content: "";
 }
 
 .access-intro-topline,
@@ -135,9 +164,9 @@
 
 .access-intro-topline {
   color: var(--accent);
-  font-size: 10px;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -159,22 +188,30 @@
   height: 13px;
 }
 
-.access-intro h2 {
-  margin: 14px 0 5px;
-  font-size: 22px;
-  line-height: 1.2;
-  letter-spacing: -0.45px;
+.access-intro p {
+  color: var(--color-accent);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
-.access-intro-description {
-  margin: 0;
-  color: var(--mute);
-  font-size: 13px;
-  line-height: 1.5;
+.access-intro h2 {
+  margin-top: 0.22rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.access-intro span {
+  display: block;
+  margin-top: 0.28rem;
+  color: var(--color-mute);
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
 }
 
 .access-intro-step {
-  margin-top: 18px;
+  margin-top: 0.65rem;
   color: var(--mute);
   font-size: 10px;
 }
@@ -190,21 +227,22 @@
 }
 
 .access-progress-rail {
-  display: flex;
-  gap: 5px;
-  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.28rem;
+  margin-top: 0.72rem;
 }
 
 .access-progress-rail span {
-  height: 3px;
-  flex: 1;
-  border-radius: 5px;
-  background: var(--raised);
+  height: 2px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--color-line);
 }
 
-.access-progress-rail .is-active {
-  background: var(--accent);
-  box-shadow: 0 0 9px rgba(101, 180, 236, 0.35);
+.access-progress-rail span.is-active {
+  background: var(--color-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 72%, transparent);
 }
 
 .access-feature-section {
@@ -214,14 +252,45 @@
 
 .access-feature-heading {
   color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.access-feature-heading > div {
+  display: grid;
+  gap: 3px;
+}
+
+.access-feature-heading p {
+  margin: 0;
   font-size: 11px;
   font-weight: 650;
 }
 
-.access-feature-heading span + span {
+.access-feature-heading > div > span {
   color: var(--mute);
   font-size: 10px;
   font-weight: 400;
+}
+
+.access-feature-gate {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent), transparent 72%);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.access-feature-gate svg {
+  width: 12px;
+  height: 12px;
 }
 
 .access-feature-nav {
@@ -243,8 +312,33 @@
   cursor: not-allowed;
 }
 
+.access-feature-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.access-feature-icon {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--raised);
+  color: var(--accent);
+}
+
+.access-feature-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
 .access-feature-lock {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 4px;
   color: var(--mute);
@@ -295,20 +389,11 @@
   white-space: nowrap;
 }
 
-.support-icon {
-  display: grid;
+.support-icon-image {
+  display: block;
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--raised);
-  color: var(--accent);
-  font-size: 18px;
-}
-
-.whatsapp-icon {
-  color: #53d39a;
 }
 
 .access-config-form {
@@ -341,7 +426,7 @@
 
 .access-config-heading strong {
   color: var(--accent);
-  font-family: "Courier New", monospace;
+  font-family: var(--font-mono);
   font-size: 16px;
 }
 
@@ -638,13 +723,6 @@
   height: 20px;
 }
 
-.access-note {
-  margin: -3px 0 0;
-  color: var(--mute);
-  font-size: 10px;
-  line-height: 1.5;
-}
-
 .access-feedback {
   min-height: 16px;
   margin: 0;
@@ -773,7 +851,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--accent);
-  font-family: "Courier New", monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 

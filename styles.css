@@ -1,8 +1,17 @@
 :root {
   color-scheme: dark;
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
-  background: #091426;
-  color: #eef4ff;
+  --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-desk: #0b1016;
+  --color-panel: #121922;
+  --color-raised: #1a2430;
+  --color-line: #2a3848;
+  --color-ink: #d5dee8;
+  --color-mute: #8b9aab;
+  --color-accent: #3d8fd6;
+  font-family: var(--font-sans);
+  background: var(--color-desk);
+  color: var(--color-ink);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -20,20 +29,58 @@ body {
 
 body {
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 44%, rgba(39, 80, 132, 0.15), transparent 31rem),
-    linear-gradient(180deg, #0d1a2e 0%, #091426 100%);
+  background: var(--color-desk);
 }
 
+.vantex-dashboard,
+.access-screen,
 .vantex-login-shell {
   position: relative;
   isolation: isolate;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(
+      circle at 50% -10%,
+      color-mix(in srgb, var(--color-accent) 13%, transparent),
+      transparent 38rem
+    ),
+    var(--color-desk);
+}
+
+.vantex-dashboard::before,
+.access-screen::before,
+.vantex-login-shell::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(61, 143, 214, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(61, 143, 214, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, black, transparent 72%);
+}
+
+@keyframes vantex-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vantex-login-shell {
   display: grid;
   min-height: 100vh;
   place-items: center;
   overflow: hidden;
   padding: 32px 16px;
-  color: #eef4ff;
+  color: var(--color-ink);
 }
 
 .vantex-login-orbit {
@@ -121,10 +168,11 @@ body {
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.24);
 }
 
-.vantex-login-brand svg {
+.vantex-login-brand img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
 .login-brand-copy {
@@ -140,7 +188,7 @@ body {
 
 .brand-name {
   color: #78baf0;
-  font-family: "Courier New", monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   line-height: 1.4;
   letter-spacing: 0.22em;
@@ -187,6 +235,37 @@ h1 {
 .name-field {
   display: flex;
   flex-direction: column;
+}
+
+.remember-login-field {
+  display: flex;
+  align-items: center;
+  margin: -6px 0 12px;
+}
+
+.remember-login-field label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #9aa7ba;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  font-weight: 500;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.remember-login-field input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: #4599d5;
+  box-shadow: none;
+  cursor: pointer;
 }
 
 label {
@@ -301,7 +380,7 @@ input:focus {
   padding-top: 16px;
   border-top: 1px solid rgba(137, 161, 190, 0.14);
   color: #929eb1;
-  font-family: "Courier New", monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.09em;
   white-space: nowrap;
