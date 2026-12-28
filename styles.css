@@ -1,0 +1,354 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: #091426;
+  color: #eef4ff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(39, 80, 132, 0.15), transparent 31rem),
+    linear-gradient(180deg, #0d1a2e 0%, #091426 100%);
+}
+
+.vantex-login-shell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  padding: 32px 16px;
+  color: #eef4ff;
+}
+
+.vantex-login-orbit {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgba(95, 161, 218, 0.1);
+  border-radius: 50%;
+}
+
+.vantex-login-orbit-one {
+  width: min(850px, 110vw);
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 100px rgba(39, 114, 180, 0.06);
+}
+
+.vantex-login-orbit-two {
+  width: min(620px, 82vw);
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-color: rgba(95, 161, 218, 0.06);
+}
+
+.vantex-login-card {
+  position: relative;
+  width: 100%;
+  max-width: 448px;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid rgba(156, 191, 224, 0.2);
+  border-radius: 27px;
+  background: linear-gradient(155deg, rgba(23, 39, 62, 0.97), rgba(14, 27, 46, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(202, 221, 245, 0.07),
+    0 24px 65px rgba(0, 7, 18, 0.42);
+}
+
+.vantex-login-card-glow {
+  position: absolute;
+  top: -150px;
+  right: -140px;
+  width: 300px;
+  height: 250px;
+  border-radius: 50%;
+  background: rgba(43, 128, 201, 0.13);
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.login-header,
+.login-header > *,
+.login-brand,
+.login-intro,
+#login-form,
+.create-account,
+.security-footer {
+  position: relative;
+}
+
+.login-header {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vantex-login-brand {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.24);
+}
+
+.vantex-login-brand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.login-brand-copy {
+  min-width: 0;
+}
+
+.brand-name,
+.brand-tagline {
+  margin: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brand-name {
+  color: #78baf0;
+  font-family: "Courier New", monospace;
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.22em;
+}
+
+.brand-tagline {
+  margin-top: 4px;
+  color: #8995a9;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+}
+
+.login-intro {
+  padding-top: 18px;
+  border-top: 1px solid rgba(137, 161, 190, 0.17);
+}
+
+h1 {
+  margin: 0;
+  color: #edf3ff;
+  font-size: 28px;
+  line-height: 1.25;
+  letter-spacing: -0.7px;
+  font-weight: 650;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: #929eb1;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+#login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.name-field {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  margin: 0 0 8px;
+  color: #9aa7ba;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+input {
+  width: 100%;
+  height: 48px;
+  margin: 0 0 18px;
+  border: 1px solid rgba(152, 184, 220, 0.24);
+  border-radius: 11px;
+  outline: none;
+  background: rgba(7, 16, 29, 0.42);
+  color: #edf4ff;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 15px;
+  box-shadow: inset 0 1px 0 rgba(177, 203, 232, 0.03);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+input:focus {
+  border-color: rgba(105, 184, 244, 0.78);
+  background: rgba(24, 44, 73, 0.7);
+  box-shadow: 0 0 0 3px rgba(88, 166, 226, 0.1);
+}
+
+.continue-button {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 11px;
+  padding: 0 16px;
+  background: linear-gradient(105deg, #4599d5 0%, #65b4ec 100%);
+  color: #10213a;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 24px rgba(56, 139, 202, 0.12);
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.continue-button:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.continue-button:active {
+  transform: translateY(1px);
+}
+
+.continue-button:focus-visible,
+.create-account button:focus-visible {
+  outline: 2px solid #a4d9ff;
+  outline-offset: 3px;
+}
+
+.continue-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.form-status {
+  min-height: 18px;
+  margin: 8px 0 0;
+  color: #9ec8f3;
+  font-size: 12px;
+  text-align: center;
+}
+
+.create-account {
+  margin: 10px 0 22px;
+  color: #929eb1;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.create-account button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #75b9f3;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.create-account button:hover {
+  color: #a4d9ff;
+  text-decoration: underline;
+}
+
+.security-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(137, 161, 190, 0.14);
+  color: #929eb1;
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+
+.security-footer div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.security-footer svg {
+  width: 19px;
+  height: 19px;
+  color: #9aa7ba;
+}
+
+.security-footer i {
+  width: 1px;
+  height: 20px;
+  background: rgba(157, 177, 201, 0.3);
+}
+
+@media (min-width: 640px) {
+  .vantex-login-card {
+    padding: 32px;
+    border-radius: 28px;
+  }
+
+  .login-header {
+    gap: 28px;
+    margin-bottom: 32px;
+  }
+}
+
+@media (max-width: 380px) {
+  .security-footer {
+    gap: 8px;
+    font-size: 8px;
+  }
+
+  .security-footer div {
+    gap: 4px;
+  }
+
+  .security-footer svg {
+    width: 17px;
+    height: 17px;
+  }
+}

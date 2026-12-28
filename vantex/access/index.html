@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#081321" />
+    <title>VANTEX Access Code</title>
+    <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="./access.css" />
+  </head>
+  <body>
+    <div class="access-screen" data-theme="dark">
+      <header class="access-page-header">
+        <span class="access-brand-mark" aria-hidden="true">
+          <img src="/vantex-ai-logo.png" alt="" />
+        </span>
+        <div class="access-header-copy">
+          <p class="access-header-kicker">VANTEX AI</p>
+          <h1>Scalper Expert Advisor</h1>
+          <p class="access-header-status"><span aria-hidden="true"></span> Secure setup</p>
+        </div>
+        <button class="access-theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.8 8.8 0 1 0 20.2 15.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </header>
+
+      <main class="access-page-main">
+        <section class="access-intro" aria-labelledby="access-intro-title">
+          <div class="access-intro-topline">
+            <p>Access configuration</p>
+            <span class="access-intro-secure">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              Secure gateway
+            </span>
+          </div>
+          <h2 id="access-intro-title">Build your trading profile</h2>
+          <p class="access-intro-description">Choose your broker, platform, and device to continue.</p>
+          <div class="access-intro-step">
+            <span>Step 01 / Broker &amp; platform</span>
+            <strong>01 <span>/ 03</span></strong>
+          </div>
+          <div class="access-progress-rail" aria-label="Setup progress: step 1 of 3">
+            <span class="is-active"></span><span></span><span></span>
+          </div>
+        </section>
+
+        <section class="access-feature-section" aria-label="VANTEX workspace modules">
+          <div class="access-feature-heading"><span>Workspace modules</span><span>After access</span></div>
+          <nav class="access-feature-nav" aria-label="Dashboard sections, available after access">
+            <button class="access-feature-card" disabled title="Available after access" type="button">
+              <span class="access-feature-lock">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                Locked
+              </span>
+              <span class="access-feature-label">Strategy settings</span>
+            </button>
+            <button class="access-feature-card" disabled title="Available after access" type="button">
+              <span class="access-feature-lock">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                Locked
+              </span>
+              <span class="access-feature-label">Position control</span>
+            </button>
+            <button class="access-feature-card" disabled title="Available after access" type="button">
+              <span class="access-feature-lock">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                Locked
+              </span>
+              <span class="access-feature-label">Live overview</span>
+            </button>
+          </nav>
+        </section>
+
+        <div class="access-support-grid" aria-label="Support channels">
+          <a href="https://t.me/Gordon_Bryant_Ai" rel="noopener noreferrer" target="_blank">
+            <span class="support-icon" aria-hidden="true">➤</span><span>Gordon Bryant AI</span>
+          </a>
+          <div><span class="support-icon whatsapp-icon" aria-hidden="true">◉</span><span>WhatsApp</span></div>
+        </div>
+
+        <form class="access-config-form" id="vantex-access-code-form">
+          <div class="access-config-heading">
+            <div><p>Connection profile</p><span>Broker, platform and runtime</span></div>
+            <strong>01</strong>
+          </div>
+
+          <label for="broker-trigger">Broker</label>
+          <div class="broker-select">
+            <button
+              class="broker-select-trigger"
+              id="broker-trigger"
+              type="button"
+              role="combobox"
+              aria-label="Broker"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="broker-options"
+            >
+              <span class="broker-selected-mark" id="broker-selected-mark"></span>
+              <span class="broker-selected-label" id="broker-selected-label"></span>
+              <svg class="broker-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="broker-popover" id="broker-popover" hidden>
+              <input
+                class="broker-search"
+                id="broker-search"
+                type="search"
+                placeholder="Search brokers…"
+                aria-label="Search brokers"
+                autocomplete="off"
+              />
+              <div class="broker-options" id="broker-options" role="listbox" aria-label="Brokers"></div>
+            </div>
+          </div>
+          <select id="broker" name="broker" hidden></select>
+
+          <label for="platform">Platform</label>
+          <select id="platform" name="platform">
+            <option value="">Select your platform</option>
+            <option>MetaTrader 4</option><option>MetaTrader 5</option><option>cTrader</option>
+            <option>TradingView</option><option>DXtrade</option><option>Match-Trader</option>
+            <option>TradeLocker</option><option>NinjaTrader</option><option>TradeStation</option>
+            <option>thinkorswim</option><option>xStation 5</option><option>Deriv X</option>
+            <option>Deriv cTrader</option><option>Sirix</option><option>ProRealTime</option>
+            <option>Sierra Chart</option><option>Quantower</option><option>MotiveWave</option>
+            <option>MultiCharts</option><option>Tradovate</option><option>JForex</option>
+            <option>ThinkTrader</option><option>IRESS</option><option>WebTrader</option>
+            <option>Broker's own app</option>
+          </select>
+
+          <fieldset>
+            <legend>Where the bot is running</legend>
+            <div class="runtime-options">
+              <button type="button" data-platform="windows" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8m-4-4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Windows
+              </button>
+              <button type="button" data-platform="android" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0v7H7zM5 10v5m14-5v5M9 4 7.5 2.5M15 4l1.5-1.5M9.5 11h.01m5 0h.01M9 16v3m6-3v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Android
+              </button>
+              <button type="button" data-platform="ios" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                iOS
+              </button>
+              <button type="button" data-platform="macos" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 20h19l-1.5-3H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                macOS
+              </button>
+            </div>
+          </fieldset>
+
+          <label for="account-id">Broker Account ID</label>
+          <div class="access-input-wrap">
+            <span aria-hidden="true">▤</span>
+            <input id="account-id" name="accountId" inputmode="numeric" placeholder="e.g. 1112233" />
+          </div>
+
+          <label for="server-name">Broker Server Name</label>
+          <select id="server-name" name="serverName"></select>
+          <div class="access-input-wrap" id="manual-server-wrap" hidden>
+            <span aria-hidden="true">▣</span>
+            <input id="server-name-manual" aria-label="Enter your broker server" placeholder="Enter your broker server" />
+          </div>
+
+          <label for="broker-password">Password</label>
+          <div class="access-input-wrap">
+            <span aria-hidden="true">♙</span>
+            <input id="broker-password" name="brokerPassword" type="password" autocomplete="off" placeholder="Password" />
+          </div>
+
+          <label for="access-code">Access Code</label>
+          <div class="access-input-wrap">
+            <span aria-hidden="true">♙</span>
+            <input id="access-code" name="accessCode" type="password" maxlength="128" autocomplete="off" placeholder="Access Code" required />
+            <button class="reveal-code" type="button" aria-label="Show access code">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              </svg>
+            </button>
+          </div>
+          <p class="access-note">This standalone preview does not save or send broker details. Access-code verification is not connected.</p>
+          <p class="access-feedback" id="access-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </main>
+
+      <footer class="access-footer">
+        <button id="access-submit" type="submit" form="vantex-access-code-form" disabled>Sign in</button>
+      </footer>
+
+      <div class="platform-guide-backdrop" id="platform-guide" hidden>
+        <section class="platform-guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+          <div class="guide-header">
+            <div><p id="guide-platform">WINDOWS SETUP</p><h2 id="guide-title">Install the EA in MT5 first</h2></div>
+            <button id="close-guide" type="button" aria-label="Close setup guide">×</button>
+          </div>
+          <ol class="guide-steps">
+            <li><span>01</span><div><h3>Open MetaEditor</h3><p>In MetaTrader 5, open MetaEditor.</p><kbd>F4</kbd></div></li>
+            <li><span>02</span><div><h3>Compile the EA</h3><p>Open the Scalper Expert Advisor file and compile. It should finish with 0 errors.</p><kbd>F7</kbd></div></li>
+            <li><span>03</span><div><h3>Load it in MT5</h3><p>From Navigator → Expert Advisors, drag it onto your chart.</p></div></li>
+            <li><span>04</span><div><h3>Set it up</h3><p>Check the inputs, allow Algo Trading, then press OK.</p></div></li>
+          </ol>
+          <button id="guide-done" class="guide-done" type="button">Got it</button>
+        </section>
+      </div>
+    </div>
+    <script src="./access.js"></script>
+  </body>
+</html>
