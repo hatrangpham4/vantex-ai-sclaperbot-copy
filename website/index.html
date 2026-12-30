@@ -405,6 +405,22 @@
       color: var(--color-mute);
       font-size: 12px;
     }
+    .payment-quote-status {
+      margin: 0 2px 12px;
+      color: var(--color-mute);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .payment-quote-status.is-error {
+      color: #e11d48;
+    }
+    .payment-quote-details {
+      margin: -8px 0 16px;
+      color: var(--color-mute);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
     .payment-choice-radio {
       display: grid;
       width: 22px;
@@ -1267,6 +1283,8 @@
 
       <!-- Modal Body -->
       <div class="checkout-modal-body p-6 overflow-y-auto flex-1">
+        <p id="paymentQuoteStatus" class="payment-quote-status" role="status" aria-live="polite">Live USD quotes will load when checkout opens.</p>
+
         <!-- STEP 1: Choose Payment Method -->
         <div id="checkoutStep1">
           <section class="payment-choice-section">
@@ -1280,7 +1298,7 @@
           </section>
 
           <p id="paymentPriceNote" class="payment-conversion-note">
-            Checkout price: $199.00 USD, matching the homepage. Crypto market prices can change; non-stablecoin amounts are not live quotes.
+            Checkout price: $199.00 USD. Live indicative USD prices are fetched for non-stablecoin options; USDT remains a fixed amount.
           </p>
 
           <button
@@ -1373,7 +1391,7 @@
             </div>
 
             <div class="flex items-center justify-center gap-2 mb-4">
-              <div id="step3Amount" class="font-display text-xl font-extrabold text-navy">$199.00 worth of BNB</div>
+              <div id="step3Amount" class="font-display text-xl font-extrabold text-navy">Fetching live quote…</div>
               <button
                 type="button"
                 id="btnCopyAmount"
@@ -1382,6 +1400,7 @@
                 Copy value
               </button>
             </div>
+            <p id="paymentQuoteDetails" class="payment-quote-details"></p>
 
             <div id="paymentAddressLabel" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 text-left">Demo Address - Do Not Send</div>
             <div class="flex items-center gap-2 rounded-xl bg-white border border-hairline px-3 py-2">
@@ -1644,7 +1663,8 @@
           name: 'Bitcoin',
           symbol: 'BTC',
           icon: 'bitcoin',
-          amount: `${licensePriceDisplay} worth of BTC`,
+          priceId: 'bitcoin',
+          quoteDecimals: 8,
           networks: [{ id: 'bitcoin', name: 'Bitcoin', address: 'bc1qn28tagjqd2fjhhp8pwza5zhy62z0et2hueta9h', configured: true }],
         },
         {
@@ -1652,7 +1672,8 @@
           name: 'Solana',
           symbol: 'SOL',
           icon: 'solana',
-          amount: `${licensePriceDisplay} worth of SOL`,
+          priceId: 'solana',
+          quoteDecimals: 6,
           networks: [{ id: 'solana', name: 'Solana', address: 'E72b3jQo5XT3RggJNX8rpbXEwQNWzkAGJgzQQmgfJqjk', configured: true }],
         },
         {
@@ -1660,7 +1681,8 @@
           name: 'Ether',
           symbol: 'ETH',
           icon: 'ethereum',
-          amount: `${licensePriceDisplay} worth of ETH`,
+          priceId: 'ethereum',
+          quoteDecimals: 8,
           networks: [{ id: 'ethereum', name: 'Ethereum (ERC-20)', address: '0x689A705ef152576F5b2076cE231B43eDbca50D58', configured: true }],
         },
         {
@@ -1668,7 +1690,8 @@
           name: 'BNB',
           symbol: 'BNB',
           icon: 'binance',
-          amount: `${licensePriceDisplay} worth of BNB`,
+          priceId: 'binancecoin',
+          quoteDecimals: 6,
           networks: [{ id: 'bnb-smart-chain', name: 'BNB Smart Chain', address: '0x689A705ef152576F5b2076cE231B43eDbca50D58', configured: true }],
         },
         {
@@ -1689,14 +1712,147 @@
       let selectedNetwork = selectedCoin.networks[0];
       const coinOptions = document.getElementById('coinOptions');
       const networkOptions = document.getElementById('networkOptions');
+      const quoteStatus = document.getElementById('paymentQuoteStatus');
+      const quoteApiUrl = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,solana,ethereum,binancecoin&vs_currencies=usd&precision=full';
+      const quoteRefreshMs = 60_000;
+      const quoteTimeoutMs = 8_000;
+      let liveQuotes = null;
+      let quoteError = null;
+      let quoteRequest = null;
+      let quoteRefreshInterval = null;
+      let quoteAttemptId = 0;
+      let activeQuote = null;
       let countdownSec = 900;
       let countdownInterval = null;
 
+      function formatUsd(value) {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(value);
+      }
+
+      function formatQuoteTime(timestamp) {
+        return new Intl.DateTimeFormat(undefined, {
+          dateStyle: 'medium',
+          timeStyle: 'medium',
+        }).format(new Date(timestamp));
+      }
+
+      function getCoinAmount(coin, quote = liveQuotes) {
+        if (!coin.priceId) return `${licensePriceUsd.toFixed(2)} USDT`;
+        if (quoteError) return null;
+        const priceUsd = quote && quote.prices[coin.id];
+        if (!Number.isFinite(priceUsd) || priceUsd <= 0) return null;
+        return `${(licensePriceUsd / priceUsd).toFixed(coin.quoteDecimals)} ${coin.symbol}`;
+      }
+
+      function getCoinAmountDescription(coin) {
+        if (!coin.priceId) return `${licensePriceUsd.toFixed(2)} USDT (fixed amount)`;
+        if (quoteError) return 'Live quote unavailable; refresh before payment';
+        const priceUsd = liveQuotes && liveQuotes.prices[coin.id];
+        if (!Number.isFinite(priceUsd) || priceUsd <= 0) {
+          return liveQuotes ? 'Live quote unavailable' : 'Fetching live quote…';
+        }
+        return `${getCoinAmount(coin)} · ${formatUsd(priceUsd)} per ${coin.symbol}`;
+      }
+
+      function updateCoinAmountDescriptions() {
+        coinOptions.querySelectorAll('[data-coin-amount]').forEach((element) => {
+          const coin = coins.find((item) => item.id === element.dataset.coinAmount);
+          if (!coin) throw new Error(`Unsupported payment coin amount: ${element.dataset.coinAmount}`);
+          element.textContent = getCoinAmountDescription(coin);
+        });
+      }
+
+      function setQuoteStatus(message, isError = false) {
+        quoteStatus.textContent = message;
+        quoteStatus.classList.toggle('is-error', isError);
+      }
+
+      function updatePaymentPriceNote() {
+        const note = document.getElementById('paymentPriceNote');
+        if (quoteError) {
+          note.textContent =
+            `Checkout price: ${licensePriceDisplay} USD. The latest live price request failed; select USDT or retry before sending a non-stablecoin payment.`;
+          return;
+        }
+        if (!liveQuotes) {
+          note.textContent =
+            `Checkout price: ${licensePriceDisplay} USD. Fetching live USD prices for BTC, SOL, ETH, and BNB. USDT remains a fixed ${licensePriceUsd.toFixed(2)} USDT.`;
+          return;
+        }
+        note.textContent =
+          `Checkout price: ${licensePriceDisplay} USD. Live indicative USD prices from CoinGecko, updated ${formatQuoteTime(liveQuotes.fetchedAt)}. A fresh estimate is fetched before payment instructions; market prices can move.`;
+      }
+
+      async function fetchLiveQuotes() {
+        if (quoteRequest) return quoteRequest;
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), quoteTimeoutMs);
+        quoteRequest = (async () => {
+          try {
+            const response = await fetch(quoteApiUrl, {
+              cache: 'no-store',
+              headers: { Accept: 'application/json' },
+              signal: controller.signal,
+            });
+            if (!response.ok) throw new Error(`Quote service returned HTTP ${response.status}`);
+            const data = await response.json();
+            const prices = {};
+            coins.filter((coin) => coin.priceId).forEach((coin) => {
+              const priceUsd = data[coin.priceId] && data[coin.priceId].usd;
+              if (Number.isFinite(priceUsd) && priceUsd > 0) prices[coin.id] = priceUsd;
+            });
+            const missingCoins = coins
+              .filter((coin) => coin.priceId && !prices[coin.id])
+              .map((coin) => coin.symbol);
+            if (missingCoins.length) {
+              throw new Error(`Quote service omitted USD prices for ${missingCoins.join(', ')}`);
+            }
+
+            liveQuotes = { prices, fetchedAt: Date.now() };
+            quoteError = null;
+            updateCoinAmountDescriptions();
+            updatePaymentPriceNote();
+            setQuoteStatus(`Live market prices updated ${formatQuoteTime(liveQuotes.fetchedAt)}. Estimates are indicative, not a locked exchange quote.`);
+            return liveQuotes;
+          } catch (error) {
+            quoteError = error;
+            updateCoinAmountDescriptions();
+            updatePaymentPriceNote();
+            setQuoteStatus('Could not fetch live crypto prices. Retry before paying with BTC, SOL, ETH, or BNB; USDT is still available.', true);
+            throw error;
+          } finally {
+            clearTimeout(timeout);
+            quoteRequest = null;
+          }
+        })();
+        return quoteRequest;
+      }
+
       function updatePaymentSummary() {
-        document.getElementById('paymentPriceNote').textContent =
-          `Checkout price: ${licensePriceDisplay} USD, matching the homepage. Crypto market prices can change; non-stablecoin amounts are not live quotes.`;
         document.getElementById('step3Meta').textContent = `${selectedCoin.symbol} (${selectedNetwork.name}) • One-Time License`;
-        document.getElementById('step3Amount').textContent = selectedCoin.amount;
+        const quote = activeQuote && activeQuote.coinId === selectedCoin.id ? activeQuote : null;
+        const amount = quote ? quote.amount : getCoinAmount(selectedCoin);
+        document.getElementById('step3Amount').textContent = amount || 'Live quote unavailable';
+        const quoteDetails = document.getElementById('paymentQuoteDetails');
+        if (quote && quote.priceUsd) {
+          quoteDetails.textContent =
+            `Indicative CoinGecko spot rate: ${formatUsd(quote.priceUsd)} per ${selectedCoin.symbol}, fetched ${formatQuoteTime(quote.fetchedAt)}. Rates can change before payment is verified.`;
+        } else if (quote) {
+          quoteDetails.textContent = 'USDT amount is fixed at the checkout price; no live coin conversion is used.';
+        } else if (selectedCoin.priceId && liveQuotes && liveQuotes.prices[selectedCoin.id]) {
+          quoteDetails.textContent =
+            `Preview at ${formatUsd(liveQuotes.prices[selectedCoin.id])} per ${selectedCoin.symbol}. A fresh indicative quote is fetched before payment instructions.`;
+        } else if (selectedCoin.priceId) {
+          quoteDetails.textContent = 'A live quote is required before payment instructions can be shown.';
+        } else {
+          quoteDetails.textContent = 'USDT amount is fixed at the checkout price; no live coin conversion is used.';
+        }
         document.getElementById('step3NetworkWarn').textContent = selectedNetwork.name;
         document.getElementById('walletAddress').textContent = selectedNetwork.address;
         document.getElementById('paymentAddressLabel').textContent = selectedNetwork.configured
@@ -1734,19 +1890,20 @@
               </span>
               <span class="payment-choice-copy">
                 <span class="payment-choice-name">${coin.name} <span>${coin.symbol}</span></span>
-                <span class="payment-choice-amount">${coin.amount}</span>
+                <span class="payment-choice-amount" data-coin-amount="${coin.id}">${getCoinAmountDescription(coin)}</span>
               </span>
               <span class="payment-choice-radio" aria-hidden="true">${isSelected ? '✓' : ''}</span>
             </button>
           `;
         }).join('');
 
-        coinOptions.querySelectorAll('[data-coin]').forEach((button) => {
+        coinOptions.querySelectorAll('button[data-coin]').forEach((button) => {
           button.addEventListener('click', () => {
             const nextCoin = coins.find((coin) => coin.id === button.dataset.coin);
             if (!nextCoin) throw new Error(`Unsupported payment coin: ${button.dataset.coin}`);
             selectedCoin = nextCoin;
             selectedNetwork = selectedCoin.networks[0];
+            activeQuote = null;
             renderPaymentOptions();
           });
         });
@@ -1778,6 +1935,8 @@
       function renderPaymentOptions() {
         renderCoinOptions();
         renderNetworkOptions();
+        updateCoinAmountDescriptions();
+        updatePaymentPriceNote();
         updatePaymentSummary();
       }
 
@@ -1806,24 +1965,58 @@
         };
         update();
         countdownInterval = setInterval(() => {
-          countdownSec = countdownSec <= 0 ? 900 : countdownSec - 1;
+          if (countdownSec <= 1) {
+            countdownSec = 0;
+            badge.textContent = 'Refresh quote';
+            document.getElementById('paymentQuoteDetails').textContent +=
+              ' This estimate is over 15 minutes old; go back and refresh before sending.';
+            setQuoteStatus('This payment estimate is over 15 minutes old. Go back and continue to refresh it before sending.', true);
+            clearInterval(countdownInterval);
+            return;
+          }
+          countdownSec -= 1;
           update();
         }, 1000);
       }
 
       const modal = document.getElementById('checkoutModal');
 
+      function startQuoteRefresh() {
+        clearInterval(quoteRefreshInterval);
+        setQuoteStatus('Refreshing live BTC, SOL, ETH, and BNB prices…');
+        fetchLiveQuotes().catch((error) => console.error('Live crypto quote refresh failed.', error));
+        quoteRefreshInterval = setInterval(() => {
+          const isSelectingCoin = !document.getElementById('checkoutStep1').classList.contains('hidden');
+          const isSelectingDelivery = !document.getElementById('checkoutStep2').classList.contains('hidden');
+          if (modal.classList.contains('open') && (isSelectingCoin || isSelectingDelivery)) {
+            fetchLiveQuotes().catch((error) => console.error('Live crypto quote refresh failed.', error));
+          }
+        }, quoteRefreshMs);
+      }
+
       function openModal() {
+        quoteAttemptId += 1;
+        const quoteButton = document.getElementById('btnToStep3');
+        quoteButton.disabled = false;
+        quoteButton.textContent = 'Continue to Payment →';
+        activeQuote = null;
         renderPaymentOptions();
         setCheckoutStep(1);
         modal.classList.add('open');
         document.body.classList.add('checkout-open');
+        startQuoteRefresh();
       }
 
       function closeModal() {
+        quoteAttemptId += 1;
         modal.classList.remove('open');
         document.body.classList.remove('checkout-open');
         clearInterval(countdownInterval);
+        clearInterval(quoteRefreshInterval);
+        activeQuote = null;
+        const quoteButton = document.getElementById('btnToStep3');
+        quoteButton.disabled = false;
+        quoteButton.textContent = 'Continue to Payment →';
       }
 
       document.querySelectorAll('[data-open-checkout]').forEach((btn) => {
@@ -1855,7 +2048,7 @@
       });
       updateDeliveryMethod();
 
-      document.getElementById('btnToStep3').addEventListener('click', () => {
+      document.getElementById('btnToStep3').addEventListener('click', async (event) => {
         const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked').value;
         const emailInput = document.getElementById('deliveryEmail');
         const emailError = document.getElementById('emailError');
@@ -1878,13 +2071,80 @@
           deliveryMethod === 'email' ? 'Email' : 'WhatsApp';
         document.getElementById('confirmedDeliveryContact').textContent =
           deliveryMethod === 'email' ? emailValue : whatsappValue;
-        setCheckoutStep(3);
-        startCountdown();
+
+        const attemptId = ++quoteAttemptId;
+        const coinForQuote = selectedCoin;
+        const button = event.currentTarget;
+        const originalButtonText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Refreshing live quote…';
+        setQuoteStatus(
+          coinForQuote.priceId
+            ? `Fetching a fresh USD quote for ${coinForQuote.symbol} before showing payment instructions…`
+            : 'Preparing the fixed USDT checkout amount…'
+        );
+        try {
+          let nextQuote;
+          if (coinForQuote.priceId) {
+            const market = await fetchLiveQuotes();
+            if (attemptId !== quoteAttemptId || !modal.classList.contains('open')) return;
+            const priceUsd = market.prices[coinForQuote.id];
+            const amount = getCoinAmount(coinForQuote, market);
+            if (!amount || !Number.isFinite(priceUsd) || priceUsd <= 0) {
+              throw new Error(`No current USD price was returned for ${coinForQuote.symbol}`);
+            }
+            nextQuote = {
+              coinId: coinForQuote.id,
+              amount,
+              priceUsd,
+              fetchedAt: market.fetchedAt,
+            };
+          } else {
+            nextQuote = {
+              coinId: coinForQuote.id,
+              amount: getCoinAmount(coinForQuote),
+              priceUsd: null,
+              fetchedAt: Date.now(),
+            };
+          }
+          if (attemptId !== quoteAttemptId || !modal.classList.contains('open')) return;
+          activeQuote = nextQuote;
+          updatePaymentSummary();
+          setQuoteStatus(
+            coinForQuote.priceId
+              ? `Payment estimate refreshed ${formatQuoteTime(nextQuote.fetchedAt)}. Confirm the displayed amount before sending; market rates can move.`
+              : 'USDT checkout amount is fixed; no live coin conversion is used.'
+          );
+          setCheckoutStep(3);
+          startCountdown();
+        } catch (error) {
+          if (attemptId !== quoteAttemptId || !modal.classList.contains('open')) return;
+          activeQuote = null;
+          setQuoteStatus(
+            `Could not get a fresh quote for ${coinForQuote.symbol}. Retry, or choose USDT instead.`,
+            true
+          );
+          console.error('Unable to fetch a current payment quote.', error);
+        } finally {
+          if (attemptId === quoteAttemptId) {
+            button.disabled = false;
+            button.textContent = originalButtonText;
+          }
+        }
       });
 
-      document.getElementById('btnBackToStep1').addEventListener('click', () => setCheckoutStep(1));
+      document.getElementById('btnBackToStep1').addEventListener('click', () => {
+        quoteAttemptId += 1;
+        const quoteButton = document.getElementById('btnToStep3');
+        quoteButton.disabled = false;
+        quoteButton.textContent = 'Continue to Payment →';
+        setCheckoutStep(1);
+      });
       document.getElementById('btnBackToStep2').addEventListener('click', () => {
         clearInterval(countdownInterval);
+        activeQuote = null;
+        updatePaymentSummary();
+        setQuoteStatus('Continue to Payment to fetch a fresh estimate before sending.');
         setCheckoutStep(2);
       });
 
@@ -1908,7 +2168,13 @@
         const deliveryContact = deliveryMethod === 'email'
           ? document.getElementById('deliveryEmail').value.trim()
           : document.getElementById('deliveryWhatsapp').value.trim();
-        const message = `VANTEX payment review request\nTXID: ${txid}\nCoin: ${selectedCoin.symbol}\nNetwork: ${selectedNetwork.name}\nTarget value: ${selectedCoin.amount}\nDelivery method: ${deliveryMethod === 'email' ? 'Email' : 'WhatsApp'}\nDelivery contact: ${deliveryContact}`;
+        const targetAmount = activeQuote && activeQuote.coinId === selectedCoin.id
+          ? activeQuote.amount
+          : getCoinAmount(selectedCoin);
+        const quoteRate = activeQuote && activeQuote.priceUsd
+          ? `${formatUsd(activeQuote.priceUsd)} per ${selectedCoin.symbol} at ${formatQuoteTime(activeQuote.fetchedAt)}`
+          : 'fixed USDT amount';
+        const message = `VANTEX payment review request\nTXID: ${txid}\nCoin: ${selectedCoin.symbol}\nNetwork: ${selectedNetwork.name}\nTarget value: ${targetAmount}\nIndicative quote: ${quoteRate}\nDelivery method: ${deliveryMethod === 'email' ? 'Email' : 'WhatsApp'}\nDelivery contact: ${deliveryContact}`;
         const telegramUrl = `https://t.me/FARIS_NABIL?text=${encodeURIComponent(message)}`;
         window.open(telegramUrl, '_blank', 'noopener,noreferrer');
       });
