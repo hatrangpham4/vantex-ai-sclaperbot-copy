@@ -120,7 +120,7 @@ public final class MainActivity extends Activity {
         });
 
         setContentView(webView);
-        webView.loadUrl("https://" + APP_HOST + "/index.html");
+        webView.loadUrl("https://" + APP_HOST + "/app-login.html");
     }
 
     private WebResourceResponse loadAsset(String requestPath) {

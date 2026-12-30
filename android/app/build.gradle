@@ -20,6 +20,7 @@ def hasReleaseSigning = [
 tasks.register("syncWebAssets", Sync) {
     from(webSourceDir) {
         include "index.html"
+        include "app-login.html"
         include "styles.css"
         include "script.js"
         include "vantex-ai-logo.png"

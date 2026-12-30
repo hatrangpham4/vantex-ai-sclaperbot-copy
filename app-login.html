@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VANTEX AI - Secure Trading Access</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="vantex-login-shell">
+      <div class="vantex-login-orbit vantex-login-orbit-one" aria-hidden="true"></div>
+      <div class="vantex-login-orbit vantex-login-orbit-two" aria-hidden="true"></div>
+
+      <section class="vantex-login-card" aria-labelledby="login-title">
+        <div class="vantex-login-card-glow" aria-hidden="true"></div>
+
+        <header class="login-header">
+          <div class="login-brand">
+            <span class="vantex-login-brand">
+              <img src="/vantex-ai-logo.png" alt="VANTEX AI" />
+            </span>
+            <div class="login-brand-copy">
+              <p class="brand-name">VANTEX AI · SCALPER EA</p>
+              <p class="brand-tagline">Secure trading access</p>
+            </div>
+          </div>
+
+          <div class="login-intro">
+            <h1 id="login-title">Welcome back</h1>
+            <p class="subtitle">Sign in or create an account on this device to continue to the VANTEX access-code step.</p>
+          </div>
+        </header>
+
+        <form id="login-form" novalidate>
+          <div class="name-field" id="name-field" hidden>
+            <label for="name">NAME</label>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" />
+          </div>
+
+          <label for="email">EMAIL</label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-describedby="form-status" />
+
+          <label for="password">PASSWORD</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" aria-describedby="form-status" />
+
+          <div class="remember-login-field" id="remember-login-field" hidden>
+            <label for="remember-login">
+              <input id="remember-login" type="checkbox" />
+              Remember email and password securely on this device
+            </label>
+          </div>
+
+          <button class="continue-button" type="submit">
+            <span>Continue</span>
+            <svg viewBox="0 0 28 28" aria-hidden="true">
+              <path d="M5 14h16M15 7l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <p id="form-status" class="form-status" aria-live="polite"></p>
+        </form>
+
+        <p class="create-account">
+          <span id="account-prompt">New to VANTEX?</span>
+          <button id="mode-toggle" type="button">Create account</button>
+        </p>
+
+        <footer class="security-footer" aria-label="Security features">
+          <div>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 3l10 4v7c0 7-4.2 11.8-10 15-5.8-3.2-10-8-10-15V7z" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M11 16l3.4 3.4L21 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>ENCRYPTED SESSION</span>
+          </div>
+          <i></i>
+          <div>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="6" y="13" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M10 13V9a6 6 0 0112 0v4" fill="none" stroke="currentColor" stroke-width="2"/>
+              <circle cx="16" cy="20" r="2" fill="currentColor"/>
+              <path d="M16 22v2" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <span>PROTECTED ACCESS</span>
+          </div>
+        </footer>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
