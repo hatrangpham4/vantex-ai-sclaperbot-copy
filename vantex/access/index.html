@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#081321" />
     <title>VANTEX Access Code</title>
     <link rel="stylesheet" href="../../styles.css" />
-    <link rel="stylesheet" href="./access.css" />
+    <link rel="stylesheet" href="./access.css?v=2" />
   </head>
   <body>
     <div class="access-screen" data-theme="dark">
@@ -199,10 +199,13 @@
             <input id="broker-password" name="brokerPassword" type="password" autocomplete="off" placeholder="Password" />
           </div>
 
-          <label for="access-code">Access Code</label>
+          <div class="access-code-label-row">
+            <label for="access-code">License / Access Code</label>
+            <a href="/website/?checkout=1">GET CODE</a>
+          </div>
           <div class="access-input-wrap">
             <span aria-hidden="true">♙</span>
-            <input id="access-code" name="accessCode" type="password" maxlength="128" autocomplete="off" placeholder="Access Code" required />
+            <input id="access-code" name="accessCode" type="password" maxlength="128" autocomplete="off" placeholder="License / Access Code" required />
             <button class="reveal-code" type="button" aria-label="Show access code">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="1.7"/>

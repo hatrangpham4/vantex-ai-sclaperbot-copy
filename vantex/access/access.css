@@ -439,6 +439,27 @@
   letter-spacing: 0;
 }
 
+.access-code-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.access-code-label-row a {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.access-code-label-row a:hover,
+.access-code-label-row a:focus-visible {
+  text-decoration: underline;
+}
+
 .access-config-form select,
 .access-input-wrap {
   width: 100%;

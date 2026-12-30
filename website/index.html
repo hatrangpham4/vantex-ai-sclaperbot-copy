@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vantex Ai Scalper Bot — Automated Precision Scalping for MT4, MT5 &amp; cTrader</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
+    crossorigin="anonymous"
+  ></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F172A',
+            slatebg: '#F8FAFC',
+            royal: '#2563EB',
+            royalDark: '#1D4ED8',
+            emeraldData: '#059669',
+            hairline: '#E2E8F0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08)',
+            cardHover: '0 4px 12px rgba(15, 23, 42, 0.06), 0 20px 36px -14px rgba(15, 23, 42, 0.12)',
+            panel: '0 20px 50px -18px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --color-desk: #0b1016;
+      --color-panel: #121922;
+      --color-raised: #1a2430;
+      --color-line: #2a3848;
+      --color-ink: #d5dee8;
+      --color-ink-medium: #c1ccda;
+      --color-ink-muted: #a7b5c5;
+      --color-mute: #8b9aab;
+      --color-accent: #3d8fd6;
+      --color-accent-soft: rgba(61, 143, 214, 0.16);
+      --color-accent-border: rgba(61, 143, 214, 0.35);
+      --color-card: #202c39;
+      --color-success: #55d7a2;
+      --color-success-surface: #142e28;
+      --color-success-border: #245341;
+      --color-warning: #f5c46b;
+      --color-warning-icon: #f2b84b;
+      --color-warning-surface: #34291b;
+      --color-warning-border: #695026;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --color-desk: #edf3fa;
+      --color-panel: #fff;
+      --color-raised: #e4eef8;
+      --color-line: rgba(41, 72, 105, 0.18);
+      --color-ink: #192a3d;
+      --color-ink-medium: #334155;
+      --color-ink-muted: #475569;
+      --color-mute: #62748a;
+      --color-accent: #247dbd;
+      --color-accent-soft: rgba(36, 125, 189, 0.12);
+      --color-accent-border: rgba(36, 125, 189, 0.28);
+      --color-card: #f1f5f9;
+      --color-success: #059669;
+      --color-success-surface: #ecfdf5;
+      --color-success-border: #a7f3d0;
+      --color-warning: #92400e;
+      --color-warning-icon: #b45309;
+      --color-warning-surface: #fffbeb;
+      --color-warning-border: #fde68a;
+    }
+
+    html, body {
+      background: var(--color-desk);
+      color: var(--color-ink);
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--color-accent) 13%, transparent), transparent 38rem),
+        var(--color-desk);
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      opacity: 0.22;
+      background-image:
+        linear-gradient(rgba(61, 143, 214, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(61, 143, 214, 0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, black, transparent 72%);
+    }
+
+    section.bg-white,
+    section.bg-slatebg {
+      background-color: transparent !important;
+    }
+
+    .bg-white {
+      background-color: var(--color-panel) !important;
+    }
+    .bg-white\/95 {
+      background-color: color-mix(in srgb, var(--color-panel) 95%, transparent) !important;
+    }
+    .bg-slatebg,
+    .bg-slate-50 {
+      background-color: var(--color-raised) !important;
+    }
+    .bg-slate-100,
+    .bg-slate-100\/90 {
+      background-color: var(--color-card) !important;
+    }
+    .bg-slate-200 {
+      background-color: var(--color-line) !important;
+    }
+    .bg-blue-50,
+    .bg-blue-50\/70 {
+      background-color: var(--color-accent-soft) !important;
+    }
+    .bg-emerald-50 {
+      background-color: var(--color-success-surface) !important;
+    }
+    .bg-amber-50 {
+      background-color: var(--color-warning-surface) !important;
+    }
+    .border-hairline,
+    .border-slate-200,
+    .border-slate-300 {
+      border-color: var(--color-line) !important;
+    }
+    .border-blue-100,
+    .border-blue-200 {
+      border-color: var(--color-accent-border) !important;
+    }
+    .border-emerald-100,
+    .border-emerald-200 {
+      border-color: var(--color-success-border) !important;
+    }
+    .border-amber-200 {
+      border-color: var(--color-warning-border) !important;
+    }
+    .text-navy,
+    .text-black,
+    .text-slate-800 {
+      color: var(--color-ink) !important;
+    }
+    .text-slate-700 {
+      color: var(--color-ink-medium) !important;
+    }
+    .text-slate-600 {
+      color: var(--color-ink-muted) !important;
+    }
+    .text-slate-500 {
+      color: var(--color-mute) !important;
+    }
+    .text-emeraldData {
+      color: var(--color-success) !important;
+    }
+    .text-amber-600 {
+      color: var(--color-warning-icon) !important;
+    }
+    .text-amber-800,
+    .text-amber-900 {
+      color: var(--color-warning) !important;
+    }
+    .hover\:bg-slate-50:hover,
+    .hover\:bg-slate-50\/70:hover {
+      background-color: var(--color-raised) !important;
+    }
+
+    .hero-surface {
+      background: transparent;
+    }
+
+    /* Subtle pulsing live indicator */
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(5, 150, 105, 0); }
+    }
+    .pulse-dot {
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    /* Smooth FAQ accordion */
+    .faq-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .faq-item[data-open="true"] .faq-body {
+      grid-template-rows: 1fr;
+    }
+    .faq-inner {
+      overflow: hidden;
+    }
+    .faq-chevron {
+      transition: transform 0.25s ease;
+    }
+    .faq-item[data-open="true"] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Modal transitions */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Mobile drawer */
+    .mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+    }
+    .mobile-menu.open {
+      max-height: 360px;
+    }
+
+    .download-surface {
+      background: transparent;
+    }
+
+    .landing-theme-toggle {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid color-mix(in srgb, var(--color-accent), transparent 50%);
+      border-radius: 13px;
+      background: var(--color-panel);
+      color: var(--color-accent);
+      cursor: pointer;
+    }
+    .landing-theme-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--color-accent);
+      color: #fff;
+    }
+    .landing-theme-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    .checkout-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 20px 24px 0;
+    }
+    .checkout-progress-step {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border: 2px solid var(--color-line);
+      border-radius: 50%;
+      color: var(--color-mute);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .checkout-progress-step.is-complete {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: var(--color-desk);
+    }
+    .checkout-progress-step.is-current {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+    .checkout-progress-line {
+      height: 2px;
+      flex: 1;
+      background: var(--color-line);
+    }
+    .checkout-progress-line.is-complete {
+      background: var(--color-accent);
+    }
+    .payment-choice-section {
+      padding: 18px;
+      margin-bottom: 18px;
+      border: 1px solid var(--color-line);
+      border-radius: 20px;
+      background: var(--color-raised);
+    }
+    .payment-choice-heading {
+      margin-bottom: 14px;
+      color: var(--color-ink);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .payment-choice-list {
+      display: grid;
+      gap: 12px;
+    }
+    .payment-choice {
+      display: flex;
+      width: 100%;
+      min-height: 74px;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--color-line);
+      border-radius: 16px;
+      background: var(--color-panel);
+      color: var(--color-ink);
+      text-align: left;
+      cursor: pointer;
+    }
+    .payment-choice[aria-pressed="true"] {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+    }
+    .payment-choice-symbol {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--color-raised);
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .payment-choice-copy {
+      display: grid;
+      min-width: 0;
+      flex: 1;
+      gap: 3px;
+    }
+    .payment-choice-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .payment-choice-name span {
+      color: var(--color-mute);
+      font-weight: 500;
+    }
+    .payment-choice-amount {
+      color: var(--color-mute);
+      font-size: 12px;
+    }
+    .payment-choice-radio {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      place-items: center;
+      border: 1px solid var(--color-mute);
+      border-radius: 50%;
+      color: var(--color-desk);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .payment-choice[aria-pressed="true"] .payment-choice-radio {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+    }
+    .payment-conversion-note {
+      margin: 0 2px 20px;
+      color: var(--color-mute);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .delivery-method-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      background: var(--color-panel);
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+    .delivery-method-option.is-selected {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+    }
+    .checkout-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--color-line);
+      background: var(--color-panel);
+    }
+    .checkout-modal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--color-ink);
+      font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .checkout-modal-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .checkout-back-link {
+      padding: 8px 0;
+      border: 0;
+      background: transparent;
+      color: var(--color-mute);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .checkout-modal-body {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    #checkoutModal.open {
+      padding: 0;
+      background: var(--color-desk) !important;
+    }
+    body.checkout-open {
+      overflow: hidden;
+    }
+    #checkoutModal .modal-card {
+      background: var(--color-desk) !important;
+    }
+    @media (max-width: 640px) {
+      #checkoutModal.open {
+        align-items: stretch;
+        justify-content: stretch;
+      }
+      #checkoutModal .modal-card {
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      #checkoutModal .checkout-modal-body {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased text-navy selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ========================================================= -->
+  <!-- 1. STICKY CLEAN NAVBAR + MOBILE MENU DRAWER                -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <img src="vantex-ai-scalper-logo.png" alt="" class="w-9 h-9 rounded-xl object-cover shadow-sm" />
+        <span class="font-display font-bold text-[15px] sm:text-base tracking-tight text-navy">
+          Vantex <span class="text-royal">Ai</span> Scalper Bot
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600" aria-label="Primary Navigation">
+        <a href="#features" class="hover:text-navy transition">Features</a>
+        <a href="#pricing" class="hover:text-navy transition">Pricing</a>
+        <a href="#downloads" class="hover:text-navy transition">Downloads</a>
+        <a href="#faq" class="hover:text-navy transition">FAQ</a>
+      </nav>
+
+      <!-- Desktop CTA + Mobile Hamburger -->
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          id="landingThemeToggle"
+          class="landing-theme-toggle"
+          aria-label="Switch to light theme"
+          aria-pressed="false"
+        >
+          <span class="landing-theme-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+            </svg>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-open-checkout
+          class="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-royal hover:bg-royalDark text-white text-sm font-semibold shadow-sm transition active:scale-[0.99]"
+        >
+          Get License
+        </button>
+
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          aria-label="Toggle Menu"
+          aria-expanded="false"
+          class="md:hidden w-10 h-10 rounded-lg border border-hairline flex items-center justify-center text-slate-700 hover:bg-slate-50 transition"
+        >
+          <svg id="iconOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <svg id="iconClose" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Drawer -->
+    <div id="mobileMenu" class="mobile-menu md:hidden border-t border-hairline bg-white">
+      <div class="px-4 py-4 space-y-1">
+        <a href="#features" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Features</a>
+        <a href="#pricing" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Pricing</a>
+        <a href="#downloads" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Downloads</a>
+        <a href="#faq" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">FAQ</a>
+        <div class="pt-3">
+          <button
+            type="button"
+            data-open-checkout
+            class="mobile-nav-link w-full py-2.5 rounded-lg bg-royal hover:bg-royalDark text-white text-sm font-semibold transition"
+          >
+            Get License — $199
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 2. 2-COLUMN HERO SECTION + LIVE STRATEGY PREVIEW           -->
+  <!-- ========================================================= -->
+  <section id="top" class="hero-surface border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+
+        <!-- Left Column: Persuasive Value Proposition -->
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-hairline shadow-sm text-xs font-semibold text-slate-700 mb-6">
+            <span class="w-2 h-2 rounded-full bg-emeraldData pulse-dot"></span>
+            Trusted by 1,240+ active traders &bull; 4.9/5 rating
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.1] text-navy mb-5">
+            Automated Precision Scalping, Built for Serious Traders
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-8">
+            Replace hesitation and emotional entries with disciplined rule-based execution. Every position carries a hard Stop Loss and Take Profit, protected by dynamic spread guards and automated cooldown timers.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-col sm:flex-row gap-3 mb-8">
+            <button
+              type="button"
+              data-open-checkout
+              class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]"
+            >
+              Get Lifetime License — $199
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <a
+              href="#downloads"
+              class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-white border border-hairline hover:border-slate-300 text-navy font-semibold text-sm shadow-sm transition"
+            >
+              Download App
+            </a>
+          </div>
+
+          <!-- Trust Checkpoints -->
+          <div class="flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-slate-600">
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-emeraldData shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              One-time $199 license
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-emeraldData shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              MT4, MT5, cTrader &amp; Android
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-4 h-4 text-emeraldData shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              No broker password required
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Live Strategy Preview Card -->
+        <div class="lg:col-span-6">
+          <div class="bg-white rounded-2xl border border-hairline shadow-panel overflow-hidden">
+            <!-- Card Header -->
+            <div class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-sm text-navy">Live Strategy Preview</h2>
+                <p class="text-xs text-slate-500">Illustrative equity curve &amp; risk profile</p>
+              </div>
+            </div>
+
+            <!-- Pair Selector Tabs & Timeframe Toggles -->
+            <div class="px-5 pt-4 flex items-center justify-between gap-3 flex-wrap">
+              <div class="inline-flex p-1 rounded-lg bg-slate-100 border border-hairline" role="tablist" aria-label="Trading Pair">
+                <button type="button" data-pair="EURUSD" class="pair-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-navy shadow-sm transition">EUR/USD</button>
+                <button type="button" data-pair="XAUUSD" class="pair-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy transition">XAU/USD</button>
+                <button type="button" data-pair="GBPUSD" class="pair-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy transition">GBP/USD</button>
+              </div>
+
+              <div class="inline-flex p-1 rounded-lg bg-slate-100 border border-hairline" role="tablist" aria-label="Timeframe">
+                <button type="button" data-tf="1M" class="tf-tab px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-navy shadow-sm transition">1M</button>
+                <button type="button" data-tf="3M" class="tf-tab px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-navy transition">3M</button>
+                <button type="button" data-tf="1Y" class="tf-tab px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-navy transition">1Y</button>
+              </div>
+            </div>
+
+            <!-- Net Return Row -->
+            <div class="px-5 pt-3 flex items-center justify-between text-xs">
+              <span class="text-slate-500 font-medium">Illustrative Net Return</span>
+              <span id="previewReturn" class="text-sm font-bold text-emeraldData">+14.2% (1M)</span>
+            </div>
+
+            <!-- Inline SVG Equity Curve (Populated immediately on load) -->
+            <div class="px-5 py-4">
+              <div class="rounded-xl bg-slate-50 border border-hairline p-4">
+                <svg id="previewChartSvg" viewBox="0 0 420 150" class="w-full h-[150px] overflow-visible" aria-label="Illustrative equity curve">
+                  <defs>
+                    <linearGradient id="previewAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.18" />
+                      <stop offset="100%" stop-color="#2563EB" stop-opacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" y1="30" x2="420" y2="30" stroke="#E2E8F0" stroke-dasharray="3 3" />
+                  <line x1="0" y1="75" x2="420" y2="75" stroke="#E2E8F0" stroke-dasharray="3 3" />
+                  <line x1="0" y1="120" x2="420" y2="120" stroke="#E2E8F0" stroke-dasharray="3 3" />
+                  <path id="previewAreaPath" fill="url(#previewAreaGrad)" d="M 0 120 L 32 114 L 65 118 L 97 102 L 129 106 L 162 90 L 194 94 L 226 78 L 258 82 L 291 62 L 323 58 L 355 44 L 388 48 L 420 32 L 420 150 L 0 150 Z" />
+                  <path id="previewLinePath" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M 0 120 L 32 114 L 65 118 L 97 102 L 129 106 L 162 90 L 194 94 L 226 78 L 258 82 L 291 62 L 323 58 L 355 44 L 388 48 L 420 32" />
+                  <g id="previewDots">
+                    <circle cx="420" cy="32" r="8" fill="#2563EB" fill-opacity="0.16" />
+                    <circle cx="420" cy="32" r="4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- KPI Metrics Grid -->
+            <div class="px-5 pb-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="rounded-xl border border-hairline bg-white p-3">
+                <p class="text-[11px] font-medium text-slate-500">Win Rate</p>
+                <p id="metricWinRate" class="text-sm font-bold text-emeraldData mt-0.5">96.4%</p>
+              </div>
+              <div class="rounded-xl border border-hairline bg-white p-3">
+                <p class="text-[11px] font-medium text-slate-500">Profit Factor</p>
+                <p id="metricProfitFactor" class="text-sm font-bold text-navy mt-0.5">2.14</p>
+              </div>
+              <div class="rounded-xl border border-hairline bg-white p-3">
+                <p class="text-[11px] font-medium text-slate-500">Max Drawdown</p>
+                <p id="metricDrawdown" class="text-sm font-bold text-navy mt-0.5">4.2%</p>
+              </div>
+              <div class="rounded-xl border border-hairline bg-white p-3">
+                <p class="text-[11px] font-medium text-slate-500">Avg RR</p>
+                <p id="metricRR" class="text-sm font-bold text-navy mt-0.5">1:1.8</p>
+              </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-hairline flex items-center justify-between text-[11px] text-slate-500">
+              <span>Illustrative historical data</span>
+              <span class="font-medium text-slate-600">Fixed SL/TP enforced</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. BROKER & PLATFORM COMPATIBILITY STRIP                   -->
+  <!-- ========================================================= -->
+  <section class="border-b border-hairline bg-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="text-center text-xs sm:text-sm font-medium text-slate-500 mb-5">
+        Native compatibility across major retail &amp; institutional trading platforms.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 font-display font-bold text-sm sm:text-base tracking-tight">
+        <span class="flex items-center gap-2 text-navy">
+          <span class="w-2 h-2 rounded-full bg-royal"></span> MetaTrader 4
+        </span>
+        <span class="flex items-center gap-2 text-navy">
+          <span class="w-2 h-2 rounded-full bg-royal"></span> MetaTrader 5
+        </span>
+        <span class="flex items-center gap-2 text-navy">
+          <span class="w-2 h-2 rounded-full bg-emeraldData"></span> cTrader
+        </span>
+        <span class="flex items-center gap-2 text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span> Android APK
+        </span>
+        <span class="text-slate-500 font-medium text-xs sm:text-sm">Works with any ECN / Raw Spread Broker</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 4. PROBLEM-TO-SOLUTION FEATURE CARDS (#features)           -->
+  <!-- ========================================================= -->
+  <section id="features" class="py-16 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Why Vantex Ai</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3">
+          Built to remove guesswork from short-term execution
+        </h2>
+        <p class="text-slate-600 text-base leading-relaxed">
+          Manual scalping breaks down under fatigue, spread spikes, and hesitation. Vantex Ai enforces your risk rules consistently on every tick.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-slatebg rounded-2xl border border-hairline p-7 shadow-card hover:shadow-cardHover transition">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 text-royal flex items-center justify-center mb-5">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <h3 class="font-display text-lg font-bold text-navy mb-2">Eliminate Emotional Entries</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Rule-based micro-reversal logic scans short-lived price turns automatically—eliminating revenge trading, candle chasing, and late exits.
+          </p>
+        </div>
+
+        <div class="bg-slatebg rounded-2xl border border-hairline p-7 shadow-card hover:shadow-cardHover transition">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 text-emeraldData flex items-center justify-center mb-5">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="font-display text-lg font-bold text-navy mb-2">Built-In Capital Protection</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Every order attaches a hard Stop Loss and Take Profit at entry. Dynamic spread guards and cooldown timers pause entries during volatile news spikes.
+          </p>
+        </div>
+
+        <div class="bg-slatebg rounded-2xl border border-hairline p-7 shadow-card hover:shadow-cardHover transition">
+          <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 text-navy flex items-center justify-center mb-5">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3 class="font-display text-lg font-bold text-navy mb-2">You Keep Full Custody</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Runs locally inside your own broker terminal or Windows VPS. You never deposit funds with us or share your broker trading password.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 6. 3-STEP HOW IT WORKS ONBOARDING FLOW                     -->
+  <!-- ========================================================= -->
+  <section class="py-16 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Simple Onboarding</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3">
+          From license activation to automated execution in 3 steps
+        </h2>
+        <p class="text-slate-600 text-base">Clean, zero-code setup for demo and live accounts.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-slatebg rounded-2xl border border-hairline p-7 shadow-card">
+          <div class="w-10 h-10 rounded-full bg-royal text-white font-display font-bold text-sm flex items-center justify-center mb-5 shadow-sm">1</div>
+          <h3 class="font-display text-lg font-bold text-navy mb-2">Choose License &amp; Pay with Crypto</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Select your preferred network (USDT-TRC20, USDT-BEP20, BTC, ETH, or USDC) for a single $199 lifetime payment.
+          </p>
+        </div>
+
+        <div class="bg-slatebg rounded-2xl border border-hairline p-7 shadow-card">
+          <div class="w-10 h-10 rounded-full bg-royal text-white font-display font-bold text-sm flex items-center justify-center mb-5 shadow-sm">2</div>
+          <h3 class="font-display text-lg font-bold text-navy mb-2">Receive Binary &amp; License Key</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Once confirmed on-chain, download the native MT4, MT5, cTrader, or Android companion build and activate with your key.
+          </p>
+        </div>
+
+        <div class="bg-slatebg rounded-2xl border border-hairline p-7 shadow-card">
+          <div class="w-10 h-10 rounded-full bg-emeraldData text-white font-display font-bold text-sm flex items-center justify-center mb-5 shadow-sm">3</div>
+          <h3 class="font-display text-lg font-bold text-navy mb-2">Attach &amp; Configure Risk</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Drag onto your chart, set lot size, TP/SL pips, and max spread guard, then verify on demo before deploying live.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 7. CLIENT TESTIMONIALS                                     -->
+  <!-- ========================================================= -->
+  <section class="py-16 sm:py-24 bg-slatebg border-y border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Client Feedback</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy">
+          Trusted by disciplined retail &amp; prop traders
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl border border-hairline p-7 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-0.5 text-amber-500 mb-4" aria-label="5 out of 5 stars">
+              <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed mb-6">
+              "The spread guard alone kept me out of choppy NFP whipsaws. Clean settings panel, zero bloat, and every order lands with a hard stop loss."
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-hairline">
+            <div>
+              <p class="text-sm font-bold text-navy">Daniel K.</p>
+              <p class="text-xs text-slate-500">MT5 &bull; London</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emeraldData">Verified Buyer</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-hairline p-7 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-0.5 text-amber-500 mb-4" aria-label="5 out of 5 stars">
+              <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed mb-6">
+              "Finally a one-time license instead of paying $120/month. Deployed the cTrader build on my VPS in 5 minutes and tested cleanly on demo first."
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-hairline">
+            <div>
+              <p class="text-sm font-bold text-navy">Amara O.</p>
+              <p class="text-xs text-slate-500">cTrader &bull; Nairobi</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emeraldData">Verified Buyer</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-hairline p-7 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-0.5 text-amber-500 mb-4" aria-label="5 out of 5 stars">
+              <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed mb-6">
+              "The CSV trade logging makes auditing every session effortless. Having the Android companion to check status on the go is a huge plus."
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-hairline">
+            <div>
+              <p class="text-sm font-bold text-navy">Marcus L.</p>
+              <p class="text-xs text-slate-500">MT4 &bull; Singapore</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emeraldData">Verified Buyer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 8. PRICING COMPARISON (#pricing)                           -->
+  <!-- ========================================================= -->
+  <section id="pricing" class="py-16 sm:py-24 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Transparent Pricing</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3">
+          One clear payment. Own your license permanently.
+        </h2>
+        <p class="text-slate-600 text-base">Stop paying recurring monthly fees for automated execution tools.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <!-- Monthly Subscription Bots -->
+        <div class="rounded-2xl border border-hairline bg-slatebg p-8 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Monthly Subscription Bots</p>
+            <div class="flex items-baseline gap-1.5 mb-4">
+              <span class="font-display text-4xl font-extrabold text-slate-500">$99–$199</span>
+              <span class="text-sm text-slate-500">/ month</span>
+            </div>
+            <p class="text-sm text-slate-500 mb-6">Recurring fees that compound every year.</p>
+            <ul class="space-y-3 text-sm text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                $1,188–$2,388+ billed every year
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Locked to a single platform or broker
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Stops working immediately if you cancel
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Paid add-ons for version updates
+              </li>
+            </ul>
+          </div>
+          <p class="mt-8 pt-4 border-t border-hairline text-xs text-slate-500">
+            Average cost over 2 years: <strong class="text-slate-700">$2,376+</strong>
+          </p>
+        </div>
+
+        <!-- Vantex Lifetime License -->
+        <div class="rounded-2xl border-2 border-royal bg-white p-8 shadow-panel flex flex-col justify-between relative">
+          <span class="absolute -top-3.5 right-6 px-3 py-1 rounded-full bg-royal text-white text-[11px] font-bold uppercase tracking-wide shadow-sm">
+            Best Value
+          </span>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Vantex Ai Scalper Bot</p>
+            <div class="flex items-baseline gap-2 mb-4">
+              <span class="font-display text-4xl font-extrabold text-navy">$199</span>
+              <span class="text-sm font-semibold text-emeraldData">One-Time Lifetime License</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-6">Complete multi-platform package with no recurring charges.</p>
+            <ul class="space-y-3 text-sm text-slate-700 mb-8">
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emeraldData mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>MT4, MT5 &amp; cTrader</strong> native builds included</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emeraldData mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Android Companion APK for status monitoring
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emeraldData mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Free lifetime updates &amp; risk presets
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emeraldData mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Hard SL/TP, spread filter &amp; CSV trade logs
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emeraldData mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Priority onboarding &amp; setup support
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              data-open-checkout
+              class="w-full py-3.5 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]"
+            >
+              Buy Lifetime License — $199
+            </button>
+            <p class="text-center text-xs text-slate-500 mt-3">
+              Instant delivery &bull; BTC, ETH, USDT &amp; USDC accepted
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 9. PLATFORM DOWNLOADS HUB (#downloads)                     -->
+  <!-- ========================================================= -->
+  <section id="downloads" class="download-surface border-y border-hairline py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto mb-12 max-w-3xl text-center">
+        <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-royal">Free download</p>
+        <h2 class="font-display text-4xl font-extrabold leading-tight tracking-tight text-black sm:text-5xl">
+          Every platform.<br class="sm:hidden" /> Nothing to pay yet.
+        </h2>
+        <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+          Explore the upcoming platform releases. Production downloads will appear here as they become available.
+        </p>
+      </div>
+
+      <div class="mx-auto grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2">
+        <article class="flex min-h-72 flex-col rounded-3xl border border-slate-300 bg-slate-100/90 p-6 sm:p-8">
+          <div class="mb-6 flex items-center gap-5">
+            <span class="grid size-16 shrink-0 place-items-center rounded-2xl border border-slate-300 bg-white text-royal" aria-hidden="true">
+              <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </span>
+            <h3 class="font-display text-xl font-bold text-black sm:text-2xl">Windows &amp; macOS</h3>
+          </div>
+          <p class="mb-8 text-base text-slate-600">Windows 10 (64-bit) or later<br />macOS 12 Monterey or later</p>
+          <a href="/vantex/access/" aria-label="Sign up for Windows and macOS" class="mt-auto flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white py-3.5 text-base font-semibold text-royal transition hover:border-royal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal">
+            Sign up
+          </a>
+        </article>
+
+        <article class="flex min-h-72 flex-col rounded-3xl border border-slate-300 bg-slate-100/90 p-6 sm:p-8">
+          <div class="mb-6 flex items-center gap-5">
+            <span class="grid size-16 shrink-0 place-items-center rounded-2xl border border-slate-300 bg-white text-royal" aria-hidden="true">
+              <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
+            </span>
+            <h3 class="font-display text-xl font-bold text-black sm:text-2xl">Android</h3>
+          </div>
+          <p class="mb-8 text-base text-slate-600">Android 8.0 or later</p>
+          <button type="button" disabled aria-label="Android download: available after production release" class="mt-auto w-full cursor-not-allowed rounded-xl bg-royal py-3.5 text-base font-semibold text-white opacity-70">
+            Download for Android
+          </button>
+        </article>
+
+        <article class="flex min-h-72 flex-col rounded-3xl border border-slate-300 bg-slate-100/90 p-6 sm:p-8">
+          <div class="mb-6 flex items-center gap-5">
+            <span class="grid size-16 shrink-0 place-items-center rounded-2xl border border-slate-300 bg-white text-royal" aria-hidden="true">
+              <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.4 12.8c0-2 1.6-3 1.7-3.1a4.1 4.1 0 0 0-3.2-1.7c-1.4-.1-2.7.8-3.4.8s-1.8-.8-3-.8a4.4 4.4 0 0 0-3.7 2.2c-1.6 2.7-.4 6.7 1.2 8.9.8 1.1 1.7 2.3 2.9 2.2 1.2 0 1.6-.7 3-.7s1.8.7 3.1.7c1.3 0 2.1-1.1 2.9-2.2a10 10 0 0 0 1.3-2.6 3.9 3.9 0 0 1-2.8-3.7ZM14.2 5.9a4 4 0 0 0 .9-2.9 4.1 4.1 0 0 0-2.7 1.4 3.8 3.8 0 0 0-1 2.8 3.4 3.4 0 0 0 2.8-1.3Z"/></svg>
+            </span>
+            <h3 class="font-display text-xl font-bold text-black sm:text-2xl">iOS</h3>
+          </div>
+          <p class="mb-8 text-base text-slate-600">iOS 16 or later</p>
+          <a href="/vantex/access/" aria-label="Sign up for iOS" class="mt-auto flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white py-3.5 text-base font-semibold text-royal transition hover:border-royal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal">
+            Sign up
+          </a>
+        </article>
+
+        <article class="flex min-h-72 flex-col rounded-3xl border border-slate-300 bg-slate-100/90 p-6 sm:p-8">
+          <div class="mb-6 flex items-center gap-5">
+            <span class="grid size-16 shrink-0 place-items-center rounded-2xl border border-slate-300 bg-white text-royal" aria-hidden="true">
+              <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            </span>
+            <h3 class="font-display text-xl font-bold text-black sm:text-2xl">Web Terminal</h3>
+          </div>
+          <p class="mb-8 text-base text-slate-600">Runs in your browser. No installation required.</p>
+          <a href="/vantex/access/" aria-label="Sign up for web terminal" class="mt-auto flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white py-3.5 text-base font-semibold text-royal transition hover:border-royal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal">
+            Sign up
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 10. INTERACTIVE FAQ ACCORDION (#faq)                       -->
+  <!-- ========================================================= -->
+  <section id="faq" class="py-16 sm:py-24 bg-white">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Frequently Asked Questions</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy">
+          Clear answers before you deploy
+        </h2>
+      </div>
+
+      <div class="space-y-3" id="faqList">
+        <div class="faq-item rounded-xl border border-hairline bg-white overflow-hidden" data-open="true">
+          <button type="button" class="faq-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-navy hover:bg-slate-50 transition">
+            <span>Can I test on a demo account first?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <div class="faq-inner px-6 pb-5 text-sm text-slate-600 leading-relaxed">
+              Yes, and we strongly recommend it. Attach Vantex Ai Scalper Bot to a demo account matching your broker's spread and leverage conditions to verify execution, cooldown behavior, and CSV logs before trading live capital.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item rounded-xl border border-hairline bg-white overflow-hidden" data-open="false">
+          <button type="button" class="faq-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-navy hover:bg-slate-50 transition">
+            <span>Which brokers work best?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <div class="faq-inner px-6 pb-5 text-sm text-slate-600 leading-relaxed">
+              ECN or Raw Spread brokers with tight spreads (typically 0.0–0.6 pips on EUR/USD) and fast order fill speeds provide the cleanest execution environment for short-term scalping.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item rounded-xl border border-hairline bg-white overflow-hidden" data-open="false">
+          <button type="button" class="faq-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-navy hover:bg-slate-50 transition">
+            <span>Do I need to share my broker password?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <div class="faq-inner px-6 pb-5 text-sm text-slate-600 leading-relaxed">
+              No. The software executes locally inside your own MT4, MT5, or cTrader terminal. We never ask for your broker trading password or custody of your funds.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item rounded-xl border border-hairline bg-white overflow-hidden" data-open="false">
+          <button type="button" class="faq-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-navy hover:bg-slate-50 transition">
+            <span>Is the $199 price really one-time?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <div class="faq-inner px-6 pb-5 text-sm text-slate-600 leading-relaxed">
+              Yes. There are no recurring monthly subscriptions, renewal fees, or performance-fee splits. Future updates for MT4, MT5, and cTrader are included.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 11. DARK NAVY FOOTER                                       -->
+  <!-- ========================================================= -->
+  <footer class="bg-navy text-slate-300 pb-20 md:pb-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-slate-800">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-royal flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M4.5 6.5L12 18.5L19.5 6.5H15.8L12 12.8L8.2 6.5H4.5Z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <span class="font-display font-bold text-white text-base">Vantex Ai Scalper Bot</span>
+          </div>
+          <p class="text-sm text-slate-400 max-w-sm leading-relaxed">
+            Automated algorithmic trading software engineered for disciplined execution across MetaTrader 4, MetaTrader 5, and cTrader.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Product</h4>
+          <ul class="space-y-2.5 text-sm text-slate-400">
+            <li><a href="#features" class="hover:text-white transition">Features</a></li>
+            <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
+            <li><a href="#downloads" class="hover:text-white transition">Downloads</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Support</h4>
+          <ul class="space-y-2.5 text-sm text-slate-400">
+            <li><a href="#faq" class="hover:text-white transition">FAQ</a></li>
+            <li><button type="button" data-open-checkout class="hover:text-white transition">Get License</button></li>
+            <li><a href="mailto:support@vantexai.com" class="hover:text-white transition">support@vantexai.com</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <p class="text-xs text-slate-400 leading-relaxed max-w-3xl">
+          <strong class="text-slate-200">Risk Disclaimer:</strong> Trading leveraged forex and CFDs carries a high level of risk and may not be suitable for all investors. Simulated results do not guarantee future performance. Always test on a demo account first.
+        </p>
+        <p class="text-xs text-slate-500 shrink-0">&copy; 2026 Vantex Ai Scalper Bot</p>
+      </div>
+    </div>
+  </footer>
+
+  <a
+    href="https://t.me/Gordon_Bryant_Ai"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat with VANTEX support on Telegram"
+    title="Chat with VANTEX support on Telegram"
+    class="fixed right-4 bottom-24 md:bottom-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#229ED9] text-white shadow-lg transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
+  >
+    <svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true">
+      <path fill="currentColor" d="M21.94 4.33c.2-.89-.32-1.24-1.04-.96L2.84 10.38c-.86.34-.85.82-.15 1.04l4.62 1.44 1.76 5.46c.22.67.11.94.79.94.53 0 .77-.24 1.07-.53l2.23-2.17 4.64 3.43c.85.47 1.46.23 1.67-.79l2.47-14.87ZM8.03 12.52l9.03-5.7c.45-.27.86-.12.52.18l-7.45 6.72-.29 3.13-1.81-4.33Z"/>
+    </svg>
+    <span class="sr-only">Telegram support</span>
+  </a>
+
+  <!-- ========================================================= -->
+  <!-- 12. STICKY MOBILE BOTTOM CTA BAR                           -->
+  <!-- ========================================================= -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-hairline px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+    <div>
+      <p class="font-display font-extrabold text-base text-navy leading-tight">$199 <span class="text-xs font-semibold text-emeraldData">One-Time</span></p>
+      <p class="text-[11px] text-slate-500">Lifetime MT4 / MT5 / cTrader</p>
+    </div>
+    <button
+      type="button"
+      data-open-checkout
+      class="px-5 py-2.5 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm shadow-sm transition shrink-0"
+    >
+      Get License
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 13. 4-STEP CRYPTO CHECKOUT MODAL                           -->
+  <!-- ========================================================= -->
+  <div id="checkoutModal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-card bg-white rounded-2xl border border-hairline shadow-panel w-full max-w-lg overflow-hidden max-h-[92vh] flex flex-col">
+      <header class="checkout-modal-header">
+        <div class="checkout-modal-brand">
+          <img src="vantex-ai-scalper-logo.png" alt="" />
+          <span id="checkoutTitle">Scalper EA</span>
+        </div>
+        <button
+          type="button"
+          id="closeModalBtn"
+          aria-label="Back to site"
+          class="checkout-back-link"
+        >
+          Back to site
+        </button>
+      </header>
+
+      <!-- Progress Bar -->
+      <div id="checkoutProgress" class="checkout-progress" role="progressbar" aria-label="Checkout progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+        <span class="checkout-progress-step is-current" data-progress-step="1">1</span>
+        <span class="checkout-progress-line" data-progress-line="1"></span>
+        <span class="checkout-progress-step" data-progress-step="2">2</span>
+        <span class="checkout-progress-line" data-progress-line="2"></span>
+        <span class="checkout-progress-step" data-progress-step="3">3</span>
+        <span class="checkout-progress-line" data-progress-line="3"></span>
+        <span class="checkout-progress-step" data-progress-step="4">4</span>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="checkout-modal-body p-6 overflow-y-auto flex-1">
+        <!-- STEP 1: Choose Payment Method -->
+        <div id="checkoutStep1">
+          <section class="payment-choice-section">
+            <h4 class="payment-choice-heading">1. Coin</h4>
+            <div id="coinOptions" class="payment-choice-list"></div>
+          </section>
+
+          <section class="payment-choice-section">
+            <h4 class="payment-choice-heading">2. Network</h4>
+            <div id="networkOptions" class="payment-choice-list"></div>
+          </section>
+
+          <p id="paymentPriceNote" class="payment-conversion-note">
+            Checkout price: $199.00 USD, matching the homepage. Crypto market prices can change; non-stablecoin amounts are not live quotes.
+          </p>
+
+          <button
+            type="button"
+            id="btnToStep2"
+            class="w-full py-3 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm transition"
+          >
+            Continue to Delivery Details &rarr;
+          </button>
+        </div>
+
+        <!-- STEP 2: Delivery Method -->
+        <div id="checkoutStep2" class="hidden">
+          <h4 class="font-display font-bold text-navy text-lg mb-1">2. Where to Receive Key</h4>
+          <p class="text-xs text-slate-500 mb-4">Choose one way to receive your license key.</p>
+
+          <fieldset class="mb-5">
+            <legend class="block text-xs font-semibold text-navy mb-2">Delivery method</legend>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="delivery-method-option text-sm font-semibold">
+                <input type="radio" name="deliveryMethod" value="email" checked class="accent-royal" />
+                Email
+              </label>
+              <label class="delivery-method-option text-sm font-semibold">
+                <input type="radio" name="deliveryMethod" value="whatsapp" class="accent-royal" />
+                WhatsApp
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="emailDeliveryGroup">
+            <label for="deliveryEmail" class="block text-xs font-semibold text-navy mb-1.5">Email Address</label>
+            <input
+              id="deliveryEmail"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-royal focus:ring-2 focus:ring-blue-100 outline-none text-sm text-navy mb-1.5 transition"
+            />
+            <p id="emailError" class="hidden text-xs text-rose-600 mb-3">Enter a valid email address.</p>
+          </div>
+
+          <div id="whatsappDeliveryGroup" class="hidden">
+            <label for="deliveryWhatsapp" class="block text-xs font-semibold text-navy mb-1.5">WhatsApp Number</label>
+            <input
+              id="deliveryWhatsapp"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="+1 555 123 4567"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-hairline focus:border-royal focus:ring-2 focus:ring-blue-100 outline-none text-sm text-navy mb-1.5 transition"
+            />
+            <p id="whatsappError" class="hidden text-xs text-rose-600 mb-3">Enter a valid WhatsApp number, including its country code.</p>
+          </div>
+
+          <div class="flex gap-3 mt-5">
+            <button
+              type="button"
+              id="btnBackToStep1"
+              class="w-1/3 py-3 rounded-xl border border-hairline text-slate-700 font-semibold text-sm hover:bg-slate-50 transition"
+            >
+              &larr; Back
+            </button>
+            <button
+              type="button"
+              id="btnToStep3"
+              class="w-2/3 py-3 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm transition"
+            >
+              Continue to Payment &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Payment Details -->
+        <div id="checkoutStep3" class="hidden">
+          <div class="flex items-start justify-between gap-4 mb-4">
+            <div>
+              <h4 class="font-display font-bold text-navy text-lg">3. Send Your Payment</h4>
+              <p class="text-xs text-slate-500" id="step3Meta">BNB (BNB Smart Chain) &bull; One-Time License</p>
+            </div>
+            <div class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800 shrink-0" id="countdownBadge">
+              15:00
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-hairline bg-slate-50 p-5 text-center mb-4">
+            <div class="inline-flex p-2.5 rounded-xl bg-white border border-hairline shadow-sm mb-4">
+              <div id="paymentQr" class="grid h-[132px] w-[132px] place-items-center overflow-hidden rounded-lg bg-white"></div>
+            </div>
+
+            <div class="flex items-center justify-center gap-2 mb-4">
+              <div id="step3Amount" class="font-display text-xl font-extrabold text-navy">$199.00 worth of BNB</div>
+              <button
+                type="button"
+                id="btnCopyAmount"
+                class="px-2.5 py-1 rounded-lg bg-white border border-hairline hover:border-royal text-royal text-[11px] font-semibold transition"
+              >
+                Copy value
+              </button>
+            </div>
+
+            <div id="paymentAddressLabel" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 text-left">Demo Address - Do Not Send</div>
+            <div class="flex items-center gap-2 rounded-xl bg-white border border-hairline px-3 py-2">
+              <code id="walletAddress" class="text-xs text-slate-700 truncate flex-1 text-left"></code>
+              <button
+                type="button"
+                id="btnCopyAddress"
+                class="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-royal text-xs font-semibold transition shrink-0"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 mb-5 flex items-start gap-2">
+            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Send <strong>only</strong> on the selected network (<span id="step3NetworkWarn">BNB Smart Chain</span>) to avoid permanent loss of funds.</span>
+          </div>
+
+          <div class="flex gap-3">
+            <button
+              type="button"
+              id="btnBackToStep2"
+              class="w-1/3 py-3 rounded-xl border border-hairline text-slate-700 font-semibold text-sm hover:bg-slate-50 transition"
+            >
+              &larr; Back
+            </button>
+            <button
+              type="button"
+              id="btnCompletePayment"
+              class="w-2/3 py-3 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm transition"
+            >
+              I Have Sent Payment
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Confirm Payment -->
+        <div id="checkoutStep4" class="hidden py-4">
+          <h4 class="font-display font-extrabold text-navy text-2xl mb-2">Confirm Your Payment</h4>
+          <p class="text-sm text-slate-600 leading-relaxed mb-6">
+            Paste the transaction ID (TXID) from your wallet. Support will review it and, after payment verification, send your key using the delivery method below.
+          </p>
+          <p class="text-sm text-slate-600 mb-1">Delivery method: <strong id="confirmedDeliveryMethod" class="text-navy"></strong></p>
+          <p class="text-sm text-slate-600 mb-5">Delivery contact: <strong id="confirmedDeliveryContact" class="text-navy"></strong></p>
+
+          <div class="rounded-2xl border border-hairline bg-white p-5 mb-6">
+            <label for="transactionId" class="block text-sm font-bold text-navy mb-3">Transaction ID (TXID)</label>
+            <input
+              id="transactionId"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste the TXID"
+              class="w-full px-4 py-3 rounded-xl border border-hairline bg-slate-50 focus:border-royal focus:ring-2 focus:ring-blue-100 outline-none text-base font-mono text-navy transition"
+            />
+            <p class="text-xs text-slate-500 mt-3">You can find it in your wallet's transaction history.</p>
+            <p id="txidError" class="hidden text-xs text-rose-600 mt-2">Enter the transaction ID to continue.</p>
+            <p class="text-xs text-slate-500 mt-3">This opens Telegram with your TXID and chosen delivery contact prefilled. Tap Send to submit it for review.</p>
+            <button
+              type="button"
+              id="btnSubmitReview"
+              class="w-full py-3 mt-4 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm transition"
+            >
+              Submit for review
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-hairline bg-white p-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Need help?</p>
+            <h5 class="font-display font-bold text-navy text-lg mb-2">Talk to us on Telegram</h5>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">Questions about checkout or activation? We will never ask for your password, seed phrase, or private key.</p>
+            <a href="https://t.me/Gordon_Bryant_Ai" target="_blank" rel="noopener noreferrer" class="font-semibold text-royal hover:underline">@Gordon_Bryant_Ai</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2.5 px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-medium shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-emeraldData"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const themeToggle = document.getElementById('landingThemeToggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const isLight = document.documentElement.dataset.theme !== 'light';
+          document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
+          themeToggle.setAttribute('aria-pressed', String(isLight));
+          themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+        });
+      }
+
+      // Safe toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        try {
+          const toast = document.getElementById('toast');
+          const text = document.getElementById('toastText');
+          if (!toast || !text) return;
+          text.textContent = msg;
+          toast.classList.remove('hidden');
+          toast.classList.add('flex');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+          }, 2600);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // Safe clipboard helper using document.execCommand('copy')
+      function copyText(value, successMsg) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = value;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'absolute';
+          temp.style.left = '-9999px';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('Copy failed — please copy manually');
+        }
+      }
+
+      // =========================================================
+      // 1. MOBILE MENU DRAWER
+      // =========================================================
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const iconOpen = document.getElementById('iconOpen');
+      const iconClose = document.getElementById('iconClose');
+
+      function setMobileMenu(open) {
+        if (!mobileMenu || !mobileMenuBtn) return;
+        mobileMenu.classList.toggle('open', open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        if (iconOpen) iconOpen.classList.toggle('hidden', open);
+        if (iconClose) iconClose.classList.toggle('hidden', !open);
+      }
+
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => {
+          setMobileMenu(!mobileMenu.classList.contains('open'));
+        });
+      }
+
+      document.querySelectorAll('.mobile-nav-link').forEach((el) => {
+        el.addEventListener('click', () => setMobileMenu(false));
+      });
+
+      // =========================================================
+      // 2. HERO INTERACTIVE STRATEGY PREVIEW
+      // =========================================================
+      const previewData = {
+        EURUSD: {
+          '1M': { ret: '+14.2% (1M)', wr: '96.4%', pf: '2.14', dd: '4.2%', rr: '1:1.8', points: [120, 114, 118, 102, 106, 90, 94, 78, 82, 62, 58, 44, 48, 32] },
+          '3M': { ret: '+36.8% (3M)', wr: '96.4%', pf: '2.08', dd: '5.4%', rr: '1:1.9', points: [128, 120, 112, 116, 104, 96, 98, 82, 74, 70, 56, 50, 36, 26] },
+          '1Y': { ret: '+118.4% (1Y)', wr: '96.4%', pf: '1.96', dd: '7.1%', rr: '1:2.0', points: [134, 126, 118, 108, 114, 98, 86, 90, 74, 62, 54, 42, 28, 18] },
+        },
+        XAUUSD: {
+          '1M': { ret: '+19.6% (1M)', wr: '96.4%', pf: '2.32', dd: '5.8%', rr: '1:2.1', points: [125, 116, 122, 104, 96, 100, 82, 74, 80, 56, 50, 54, 34, 24] },
+          '3M': { ret: '+48.3% (3M)', wr: '96.4%', pf: '2.19', dd: '6.9%', rr: '1:2.2', points: [130, 122, 110, 116, 98, 86, 92, 76, 68, 60, 48, 38, 30, 20] },
+          '1Y': { ret: '+142.0% (1Y)', wr: '96.4%', pf: '2.05', dd: '8.6%', rr: '1:2.3', points: [136, 128, 116, 122, 102, 88, 76, 82, 66, 54, 40, 34, 24, 14] },
+        },
+        GBPUSD: {
+          '1M': { ret: '+11.8% (1M)', wr: '96.4%', pf: '1.94', dd: '3.9%', rr: '1:1.7', points: [122, 118, 112, 116, 100, 94, 98, 84, 76, 80, 64, 58, 48, 40] },
+          '3M': { ret: '+29.4% (3M)', wr: '96.4%', pf: '1.89', dd: '4.8%', rr: '1:1.8', points: [126, 120, 114, 108, 112, 98, 90, 82, 78, 68, 60, 52, 42, 34] },
+          '1Y': { ret: '+94.6% (1Y)', wr: '96.4%', pf: '1.84', dd: '6.2%', rr: '1:1.8', points: [132, 124, 118, 110, 104, 108, 92, 84, 72, 64, 56, 46, 36, 26] },
+        },
+      };
+
+      let currentPair = 'EURUSD';
+      let currentTf = '1M';
+
+      function renderPreview() {
+        try {
+          document.querySelectorAll('.pair-tab').forEach((btn) => {
+            const active = btn.dataset.pair === currentPair;
+            btn.className = active
+              ? 'pair-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-navy shadow-sm transition'
+              : 'pair-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-navy transition';
+          });
+          document.querySelectorAll('.tf-tab').forEach((btn) => {
+            const active = btn.dataset.tf === currentTf;
+            btn.className = active
+              ? 'tf-tab px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-navy shadow-sm transition'
+              : 'tf-tab px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-navy transition';
+          });
+
+          const d = previewData[currentPair][currentTf];
+          document.getElementById('previewReturn').textContent = d.ret;
+          document.getElementById('metricWinRate').textContent = d.wr;
+          document.getElementById('metricProfitFactor').textContent = d.pf;
+          document.getElementById('metricDrawdown').textContent = d.dd;
+          document.getElementById('metricRR').textContent = d.rr;
+
+          const stepX = 420 / (d.points.length - 1);
+          const coords = d.points.map((y, i) => ({ x: Math.round(i * stepX), y }));
+          const lineD = coords.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`).join(' ');
+          const areaD = `${lineD} L 420 150 L 0 150 Z`;
+
+          document.getElementById('previewLinePath').setAttribute('d', lineD);
+          document.getElementById('previewAreaPath').setAttribute('d', areaD);
+
+          const last = coords[coords.length - 1];
+          document.getElementById('previewDots').innerHTML = `
+            <circle cx="${last.x}" cy="${last.y}" r="8" fill="#2563EB" fill-opacity="0.16" />
+            <circle cx="${last.x}" cy="${last.y}" r="4" fill="#2563EB" stroke="#FFFFFF" stroke-width="2" />
+          `;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      document.querySelectorAll('.pair-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentPair = btn.dataset.pair;
+          renderPreview();
+        });
+      });
+
+      document.querySelectorAll('.tf-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTf = btn.dataset.tf;
+          renderPreview();
+        });
+      });
+
+      // =========================================================
+      // 4. FAQ ACCORDION
+      // =========================================================
+      document.querySelectorAll('.faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const isOpen = item.getAttribute('data-open') === 'true';
+          document.querySelectorAll('.faq-item').forEach((el) => el.setAttribute('data-open', 'false'));
+          if (!isOpen) item.setAttribute('data-open', 'true');
+        });
+      });
+
+      // =========================================================
+      // 5. 4-STEP CRYPTO CHECKOUT MODAL
+      // =========================================================
+      const licensePriceUsd = 199;
+      const licensePriceDisplay = `$${licensePriceUsd.toFixed(2)}`;
+      const coins = [
+        {
+          id: 'BTC',
+          name: 'Bitcoin',
+          symbol: 'BTC',
+          amount: `${licensePriceDisplay} worth of BTC`,
+          networks: [{ id: 'bitcoin', name: 'Bitcoin', address: 'bc1qn28tagjqd2fjhhp8pwza5zhy62z0et2hueta9h', configured: true }],
+        },
+        {
+          id: 'SOL',
+          name: 'Solana',
+          symbol: 'SOL',
+          amount: `${licensePriceDisplay} worth of SOL`,
+          networks: [{ id: 'solana', name: 'Solana', address: 'E72b3jQo5XT3RggJNX8rpbXEwQNWzkAGJgzQQmgfJqjk', configured: true }],
+        },
+        {
+          id: 'ETH',
+          name: 'Ether',
+          symbol: 'ETH',
+          amount: `${licensePriceDisplay} worth of ETH`,
+          networks: [{ id: 'ethereum', name: 'Ethereum (ERC-20)', address: '0x689A705ef152576F5b2076cE231B43eDbca50D58', configured: true }],
+        },
+        {
+          id: 'BNB',
+          name: 'BNB',
+          symbol: 'BNB',
+          amount: `${licensePriceDisplay} worth of BNB`,
+          networks: [{ id: 'bnb-smart-chain', name: 'BNB Smart Chain', address: '0x689A705ef152576F5b2076cE231B43eDbca50D58', configured: true }],
+        },
+        {
+          id: 'USDT',
+          name: 'Tether',
+          symbol: 'USDT',
+          amount: `${licensePriceUsd.toFixed(2)} USDT`,
+          networks: [
+            { id: 'tron', name: 'TRON (TRC-20)', address: 'TH5M9afbe7EHArtCxQx5h8wqjziNvwvHLQ', configured: true },
+            { id: 'bnb-smart-chain', name: 'BNB Smart Chain (BEP-20)', address: '0x00VaNtExDeMoUsDtBeP200000000000007a3C' },
+          ],
+        },
+      ];
+
+      let selectedCoin = coins.find((coin) => coin.id === 'BNB');
+      if (!selectedCoin) throw new Error('The default payment coin is unavailable');
+      let selectedNetwork = selectedCoin.networks[0];
+      const coinOptions = document.getElementById('coinOptions');
+      const networkOptions = document.getElementById('networkOptions');
+      let countdownSec = 900;
+      let countdownInterval = null;
+
+      function updatePaymentSummary() {
+        document.getElementById('paymentPriceNote').textContent =
+          `Checkout price: ${licensePriceDisplay} USD, matching the homepage. Crypto market prices can change; non-stablecoin amounts are not live quotes.`;
+        document.getElementById('step3Meta').textContent = `${selectedCoin.symbol} (${selectedNetwork.name}) • One-Time License`;
+        document.getElementById('step3Amount').textContent = selectedCoin.amount;
+        document.getElementById('step3NetworkWarn').textContent = selectedNetwork.name;
+        document.getElementById('walletAddress').textContent = selectedNetwork.address;
+        document.getElementById('paymentAddressLabel').textContent = selectedNetwork.configured
+          ? 'Configured Receiving Address'
+          : 'Demo Address - Do Not Send';
+
+        const qrContainer = document.getElementById('paymentQr');
+        qrContainer.replaceChildren();
+        if (!selectedNetwork.configured) {
+          qrContainer.textContent = 'QR unavailable for demo address';
+          qrContainer.classList.add('px-3', 'text-center', 'text-xs', 'font-semibold', 'text-slate-500');
+        } else if (typeof QRCode === 'undefined') {
+          qrContainer.textContent = 'QR library unavailable';
+          qrContainer.classList.add('px-3', 'text-center', 'text-xs', 'font-semibold', 'text-slate-500');
+        } else {
+          qrContainer.classList.remove('px-3', 'text-center', 'text-xs', 'font-semibold', 'text-slate-500');
+          new QRCode(qrContainer, {
+            text: selectedNetwork.address,
+            width: 132,
+            height: 132,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M,
+          });
+        }
+      }
+
+      function renderCoinOptions() {
+        coinOptions.innerHTML = coins.map((coin) => {
+          const isSelected = coin.id === selectedCoin.id;
+          return `
+            <button type="button" class="payment-choice" data-coin="${coin.id}" aria-pressed="${isSelected}">
+              <span class="payment-choice-symbol">${coin.symbol === 'USDT' ? 'USD' : coin.symbol}</span>
+              <span class="payment-choice-copy">
+                <span class="payment-choice-name">${coin.name} <span>${coin.symbol}</span></span>
+                <span class="payment-choice-amount">${coin.amount}</span>
+              </span>
+              <span class="payment-choice-radio" aria-hidden="true">${isSelected ? '✓' : ''}</span>
+            </button>
+          `;
+        }).join('');
+
+        coinOptions.querySelectorAll('[data-coin]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const nextCoin = coins.find((coin) => coin.id === button.dataset.coin);
+            if (!nextCoin) throw new Error(`Unsupported payment coin: ${button.dataset.coin}`);
+            selectedCoin = nextCoin;
+            selectedNetwork = selectedCoin.networks[0];
+            renderPaymentOptions();
+          });
+        });
+      }
+
+      function renderNetworkOptions() {
+        networkOptions.innerHTML = selectedCoin.networks.map((network) => {
+          const isSelected = network.id === selectedNetwork.id;
+          return `
+            <button type="button" class="payment-choice" data-network="${network.id}" aria-pressed="${isSelected}">
+              <span class="payment-choice-copy">
+                <span class="payment-choice-name">${network.name}</span>
+              </span>
+              <span class="payment-choice-radio" aria-hidden="true">${isSelected ? '✓' : ''}</span>
+            </button>
+          `;
+        }).join('');
+
+        networkOptions.querySelectorAll('[data-network]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const nextNetwork = selectedCoin.networks.find((network) => network.id === button.dataset.network);
+            if (!nextNetwork) throw new Error(`Unsupported payment network: ${button.dataset.network}`);
+            selectedNetwork = nextNetwork;
+            renderPaymentOptions();
+          });
+        });
+      }
+
+      function renderPaymentOptions() {
+        renderCoinOptions();
+        renderNetworkOptions();
+        updatePaymentSummary();
+      }
+
+      function setCheckoutStep(step) {
+        [1, 2, 3, 4].forEach((n) => {
+          document.getElementById('checkoutStep' + n).classList.toggle('hidden', n !== step);
+          const indicator = document.querySelector(`[data-progress-step="${n}"]`);
+          indicator.classList.toggle('is-complete', n < step);
+          indicator.classList.toggle('is-current', n === step);
+          indicator.textContent = n < step ? '✓' : String(n);
+          if (n < 4) {
+            document.querySelector(`[data-progress-line="${n}"]`).classList.toggle('is-complete', n < step);
+          }
+        });
+        document.getElementById('checkoutProgress').setAttribute('aria-valuenow', String(step));
+      }
+
+      function startCountdown() {
+        clearInterval(countdownInterval);
+        countdownSec = 900;
+        const badge = document.getElementById('countdownBadge');
+        const update = () => {
+          const m = String(Math.floor(countdownSec / 60)).padStart(2, '0');
+          const s = String(countdownSec % 60).padStart(2, '0');
+          badge.textContent = `${m}:${s}`;
+        };
+        update();
+        countdownInterval = setInterval(() => {
+          countdownSec = countdownSec <= 0 ? 900 : countdownSec - 1;
+          update();
+        }, 1000);
+      }
+
+      const modal = document.getElementById('checkoutModal');
+
+      function openModal() {
+        renderPaymentOptions();
+        setCheckoutStep(1);
+        modal.classList.add('open');
+        document.body.classList.add('checkout-open');
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        document.body.classList.remove('checkout-open');
+        clearInterval(countdownInterval);
+      }
+
+      document.querySelectorAll('[data-open-checkout]').forEach((btn) => {
+        btn.addEventListener('click', openModal);
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.getElementById('btnToStep2').addEventListener('click', () => {
+        setCheckoutStep(2);
+      });
+
+      function updateDeliveryMethod() {
+        const selectedMethod = document.querySelector('input[name="deliveryMethod"]:checked').value;
+        document.getElementById('emailDeliveryGroup').classList.toggle('hidden', selectedMethod !== 'email');
+        document.getElementById('whatsappDeliveryGroup').classList.toggle('hidden', selectedMethod !== 'whatsapp');
+        document.querySelectorAll('.delivery-method-option').forEach((option) => {
+          option.classList.toggle('is-selected', option.querySelector('input').value === selectedMethod);
+        });
+        document.getElementById('emailError').classList.add('hidden');
+        document.getElementById('whatsappError').classList.add('hidden');
+      }
+
+      document.querySelectorAll('input[name="deliveryMethod"]').forEach((input) => {
+        input.addEventListener('change', updateDeliveryMethod);
+      });
+      updateDeliveryMethod();
+
+      document.getElementById('btnToStep3').addEventListener('click', () => {
+        const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked').value;
+        const emailInput = document.getElementById('deliveryEmail');
+        const emailError = document.getElementById('emailError');
+        const emailValue = emailInput.value.trim();
+        const emailValid = deliveryMethod !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue);
+        const whatsappInput = document.getElementById('deliveryWhatsapp');
+        const whatsappError = document.getElementById('whatsappError');
+        const whatsappValue = whatsappInput.value.trim();
+        const phoneDigits = whatsappValue.replace(/\D/g, '');
+        const whatsappValid = deliveryMethod !== 'whatsapp' || (
+          /^\+?[0-9\s().-]{7,20}$/.test(whatsappValue) && phoneDigits.length >= 7 && phoneDigits.length <= 15
+        );
+        emailError.classList.toggle('hidden', emailValid);
+        whatsappError.classList.toggle('hidden', whatsappValid);
+        if (!emailValid || !whatsappValid) {
+          (deliveryMethod === 'email' ? emailInput : whatsappInput).focus();
+          return;
+        }
+        document.getElementById('confirmedDeliveryMethod').textContent =
+          deliveryMethod === 'email' ? 'Email' : 'WhatsApp';
+        document.getElementById('confirmedDeliveryContact').textContent =
+          deliveryMethod === 'email' ? emailValue : whatsappValue;
+        setCheckoutStep(3);
+        startCountdown();
+      });
+
+      document.getElementById('btnBackToStep1').addEventListener('click', () => setCheckoutStep(1));
+      document.getElementById('btnBackToStep2').addEventListener('click', () => {
+        clearInterval(countdownInterval);
+        setCheckoutStep(2);
+      });
+
+      document.getElementById('btnCompletePayment').addEventListener('click', () => {
+        clearInterval(countdownInterval);
+        setCheckoutStep(4);
+      });
+
+      document.getElementById('btnSubmitReview').addEventListener('click', () => {
+        const txidInput = document.getElementById('transactionId');
+        const errorEl = document.getElementById('txidError');
+        const txid = txidInput.value.trim();
+        if (!txid) {
+          errorEl.classList.remove('hidden');
+          txidInput.focus();
+          return;
+        }
+
+        errorEl.classList.add('hidden');
+        const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked').value;
+        const deliveryContact = deliveryMethod === 'email'
+          ? document.getElementById('deliveryEmail').value.trim()
+          : document.getElementById('deliveryWhatsapp').value.trim();
+        const message = `VANTEX payment review request\nTXID: ${txid}\nCoin: ${selectedCoin.symbol}\nNetwork: ${selectedNetwork.name}\nTarget value: ${selectedCoin.amount}\nDelivery method: ${deliveryMethod === 'email' ? 'Email' : 'WhatsApp'}\nDelivery contact: ${deliveryContact}`;
+        const telegramUrl = `https://t.me/FARIS_NABIL?text=${encodeURIComponent(message)}`;
+        window.open(telegramUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('btnCopyAmount').addEventListener('click', () => {
+        copyText(document.getElementById('step3Amount').textContent, 'Target value copied');
+      });
+
+      document.getElementById('btnCopyAddress').addEventListener('click', () => {
+        copyText(document.getElementById('walletAddress').textContent, 'Wallet address copied');
+      });
+
+      // Initialize default populated views immediately on load
+      renderPreview();
+      renderPaymentOptions();
+      if (new URLSearchParams(window.location.search).get('checkout') === '1') openModal();
+    });
+  </script>
+</body>
+</html>
