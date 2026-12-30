@@ -1447,7 +1447,7 @@
           <p class="text-sm text-slate-600 mb-1">Delivery method: <strong id="confirmedDeliveryMethod" class="text-navy"></strong></p>
           <p class="text-sm text-slate-600 mb-5">Delivery contact: <strong id="confirmedDeliveryContact" class="text-navy"></strong></p>
 
-          <div class="rounded-2xl border border-hairline bg-white p-5 mb-6">
+          <div id="paymentReviewForm" class="rounded-2xl border border-hairline bg-white p-5 mb-6">
             <label for="transactionId" class="block text-sm font-bold text-navy mb-3">Transaction ID (TXID)</label>
             <input
               id="transactionId"
@@ -1459,6 +1459,7 @@
             />
             <p class="text-xs text-slate-500 mt-3">You can find it in your wallet's transaction history.</p>
             <p id="txidError" class="hidden text-xs text-rose-600 mt-2">Enter the transaction ID to continue.</p>
+            <p id="reviewReferenceError" class="hidden text-xs text-rose-600 mt-2"></p>
             <p class="text-xs text-slate-500 mt-3">This opens Telegram with your TXID and chosen delivery contact prefilled. Tap Send to submit it for review.</p>
             <button
               type="button"
@@ -1467,6 +1468,24 @@
             >
               Submit for review
             </button>
+          </div>
+
+          <div id="paymentReviewConfirmation" class="hidden rounded-2xl border border-hairline bg-white p-5 mb-6" role="status" aria-live="polite">
+            <h4 class="font-display font-extrabold text-navy text-2xl mb-2">Reference ready</h4>
+            <p id="reviewConfirmationMessage" class="text-sm text-slate-600 leading-relaxed mb-5"></p>
+            <div class="rounded-2xl border border-hairline bg-slate-50 p-5">
+              <p class="text-sm text-slate-500 mb-2">Reference</p>
+              <p id="paymentReviewReference" class="font-display text-2xl font-extrabold text-navy font-mono tracking-wide"></p>
+              <p class="text-sm text-slate-500 mt-3">Keep this reference and quote it if you contact support.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <button type="button" id="btnCopyReviewReference" class="py-3 rounded-xl border border-hairline text-royal font-semibold text-sm hover:bg-slate-50 transition">
+                Copy reference
+              </button>
+              <button type="button" id="btnOpenReviewTelegram" class="py-3 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm transition">
+                Open Telegram
+              </button>
+            </div>
           </div>
 
           <div class="rounded-2xl border border-hairline bg-white p-5">
@@ -1722,6 +1741,8 @@
       let quoteRefreshInterval = null;
       let quoteAttemptId = 0;
       let activeQuote = null;
+      let paymentReviewReference = null;
+      let reviewTelegramUrl = null;
       let countdownSec = 900;
       let countdownInterval = null;
 
@@ -1739,6 +1760,13 @@
           dateStyle: 'medium',
           timeStyle: 'medium',
         }).format(new Date(timestamp));
+      }
+
+      function createPaymentReviewReference() {
+        const bytes = new Uint8Array(4);
+        window.crypto.getRandomValues(bytes);
+        const suffix = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+        return `SEA-${suffix}`;
       }
 
       function getCoinAmount(coin, quote = liveQuotes) {
@@ -2164,6 +2192,17 @@
         }
 
         errorEl.classList.add('hidden');
+        const referenceError = document.getElementById('reviewReferenceError');
+        referenceError.classList.add('hidden');
+        try {
+          paymentReviewReference = createPaymentReviewReference();
+        } catch (error) {
+          referenceError.textContent = 'Could not generate a secure reference. Please try again.';
+          referenceError.classList.remove('hidden');
+          console.error('Unable to generate payment review reference.', error);
+          return;
+        }
+
         const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked').value;
         const deliveryContact = deliveryMethod === 'email'
           ? document.getElementById('deliveryEmail').value.trim()
@@ -2174,9 +2213,29 @@
         const quoteRate = activeQuote && activeQuote.priceUsd
           ? `${formatUsd(activeQuote.priceUsd)} per ${selectedCoin.symbol} at ${formatQuoteTime(activeQuote.fetchedAt)}`
           : 'fixed USDT amount';
-        const message = `VANTEX payment review request\nTXID: ${txid}\nCoin: ${selectedCoin.symbol}\nNetwork: ${selectedNetwork.name}\nTarget value: ${targetAmount}\nIndicative quote: ${quoteRate}\nDelivery method: ${deliveryMethod === 'email' ? 'Email' : 'WhatsApp'}\nDelivery contact: ${deliveryContact}`;
-        const telegramUrl = `https://t.me/FARIS_NABIL?text=${encodeURIComponent(message)}`;
-        window.open(telegramUrl, '_blank', 'noopener,noreferrer');
+        const message = `VANTEX payment review request\nReference: ${paymentReviewReference}\nTXID: ${txid}\nCoin: ${selectedCoin.symbol}\nNetwork: ${selectedNetwork.name}\nTarget value: ${targetAmount}\nIndicative quote: ${quoteRate}\nDelivery method: ${deliveryMethod === 'email' ? 'Email' : 'WhatsApp'}\nDelivery contact: ${deliveryContact}`;
+        reviewTelegramUrl = `https://t.me/FARIS_NABIL?text=${encodeURIComponent(message)}`;
+        window.open(reviewTelegramUrl, '_blank', 'noopener,noreferrer');
+
+        document.getElementById('paymentReviewReference').textContent = paymentReviewReference;
+        document.getElementById('reviewConfirmationMessage').textContent =
+          'Your reference is included in the Telegram message. Tap Send in Telegram to submit your TXID for review; it has not been submitted yet.';
+        document.getElementById('paymentReviewForm').classList.add('hidden');
+        document.getElementById('paymentReviewConfirmation').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCopyReviewReference').addEventListener('click', () => {
+        if (!paymentReviewReference) {
+          throw new Error('Payment review reference is unavailable');
+        }
+        copyText(paymentReviewReference, 'Reference copied');
+      });
+
+      document.getElementById('btnOpenReviewTelegram').addEventListener('click', () => {
+        if (!reviewTelegramUrl) {
+          throw new Error('Payment review Telegram message is unavailable');
+        }
+        window.open(reviewTelegramUrl, '_blank', 'noopener,noreferrer');
       });
 
       document.getElementById('btnCopyAmount').addEventListener('click', () => {
