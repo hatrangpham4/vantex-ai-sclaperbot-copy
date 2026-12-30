@@ -366,6 +366,27 @@
       font-size: 13px;
       font-weight: 800;
     }
+    .payment-choice-symbol img {
+      width: 24px;
+      height: 24px;
+      filter: brightness(0) invert(1);
+      object-fit: contain;
+    }
+    .payment-choice-symbol[data-coin="BTC"] {
+      background: #f7931a;
+    }
+    .payment-choice-symbol[data-coin="SOL"] {
+      background: linear-gradient(135deg, #9945ff, #14f195);
+    }
+    .payment-choice-symbol[data-coin="ETH"] {
+      background: #627eea;
+    }
+    .payment-choice-symbol[data-coin="BNB"] {
+      background: #f0b90b;
+    }
+    .payment-choice-symbol[data-coin="USDT"] {
+      background: #26a17b;
+    }
     .payment-choice-copy {
       display: grid;
       min-width: 0;
@@ -1622,6 +1643,7 @@
           id: 'BTC',
           name: 'Bitcoin',
           symbol: 'BTC',
+          icon: 'bitcoin',
           amount: `${licensePriceDisplay} worth of BTC`,
           networks: [{ id: 'bitcoin', name: 'Bitcoin', address: 'bc1qn28tagjqd2fjhhp8pwza5zhy62z0et2hueta9h', configured: true }],
         },
@@ -1629,6 +1651,7 @@
           id: 'SOL',
           name: 'Solana',
           symbol: 'SOL',
+          icon: 'solana',
           amount: `${licensePriceDisplay} worth of SOL`,
           networks: [{ id: 'solana', name: 'Solana', address: 'E72b3jQo5XT3RggJNX8rpbXEwQNWzkAGJgzQQmgfJqjk', configured: true }],
         },
@@ -1636,6 +1659,7 @@
           id: 'ETH',
           name: 'Ether',
           symbol: 'ETH',
+          icon: 'ethereum',
           amount: `${licensePriceDisplay} worth of ETH`,
           networks: [{ id: 'ethereum', name: 'Ethereum (ERC-20)', address: '0x689A705ef152576F5b2076cE231B43eDbca50D58', configured: true }],
         },
@@ -1643,6 +1667,7 @@
           id: 'BNB',
           name: 'BNB',
           symbol: 'BNB',
+          icon: 'binance',
           amount: `${licensePriceDisplay} worth of BNB`,
           networks: [{ id: 'bnb-smart-chain', name: 'BNB Smart Chain', address: '0x689A705ef152576F5b2076cE231B43eDbca50D58', configured: true }],
         },
@@ -1650,6 +1675,7 @@
           id: 'USDT',
           name: 'Tether',
           symbol: 'USDT',
+          icon: 'tether',
           amount: `${licensePriceUsd.toFixed(2)} USDT`,
           networks: [
             { id: 'tron', name: 'TRON (TRC-20)', address: 'TH5M9afbe7EHArtCxQx5h8wqjziNvwvHLQ', configured: true },
@@ -1703,7 +1729,9 @@
           const isSelected = coin.id === selectedCoin.id;
           return `
             <button type="button" class="payment-choice" data-coin="${coin.id}" aria-pressed="${isSelected}">
-              <span class="payment-choice-symbol">${coin.symbol === 'USDT' ? 'USD' : coin.symbol}</span>
+              <span class="payment-choice-symbol" data-coin="${coin.id}" aria-hidden="true">
+                <img src="./crypto-icons/${coin.icon}.svg" alt="" />
+              </span>
               <span class="payment-choice-copy">
                 <span class="payment-choice-name">${coin.name} <span>${coin.symbol}</span></span>
                 <span class="payment-choice-amount">${coin.amount}</span>
