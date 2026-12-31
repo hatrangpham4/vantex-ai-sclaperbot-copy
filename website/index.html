@@ -405,15 +405,6 @@
       color: var(--color-mute);
       font-size: 12px;
     }
-    .payment-quote-status {
-      margin: 0 2px 12px;
-      color: var(--color-mute);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .payment-quote-status.is-error {
-      color: #e11d48;
-    }
     .payment-quote-details {
       margin: -8px 0 16px;
       color: var(--color-mute);
@@ -436,12 +427,6 @@
     .payment-choice[aria-pressed="true"] .payment-choice-radio {
       border-color: var(--color-accent);
       background: var(--color-accent);
-    }
-    .payment-conversion-note {
-      margin: 0 2px 20px;
-      color: var(--color-mute);
-      font-size: 13px;
-      line-height: 1.55;
     }
     .delivery-method-option {
       display: flex;
@@ -496,6 +481,14 @@
       max-width: 760px;
       margin: 0 auto;
     }
+    .checkout-option-row { display: grid; gap: 8px; margin-bottom: 16px; }
+    .checkout-option-row label { display: block; font-size: 13px; font-weight: 700; }
+    .checkout-option-row select { width: 100%; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-raised); color: var(--color-ink); padding: 12px 14px; }
+    .checkout-acceptance { display: flex; align-items: flex-start; gap: 12px; margin: 18px 0; font-size: 15px; line-height: 1.55; }
+    .checkout-acceptance input { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 3px; accent-color: #2563eb; }
+    .checkout-timeout { margin: 16px 16px 0; padding: 16px; border: 1px solid #4f89ff; border-radius: 18px; background: #1d2941; }
+    .checkout-timeout strong { display: block; font-size: 20px; margin-bottom: 5px; }
+    .checkout-timeout p { color: var(--color-mute); font-size: 14px; }
     #checkoutModal.open {
       padding: 0;
       background: var(--color-desk) !important;
@@ -1073,9 +1066,9 @@
             <h3 class="font-display text-xl font-bold text-black sm:text-2xl">Android</h3>
           </div>
           <p class="mb-8 text-base text-slate-600">Android 8.0 or later</p>
-          <button type="button" disabled aria-label="Android download: available after production release" class="mt-auto w-full cursor-not-allowed rounded-xl bg-royal py-3.5 text-base font-semibold text-white opacity-70">
+          <a href="/downloads/Vantex-AI-Scalper-Bot.apk" download aria-label="Download Vantex AI Scalper Bot for Android" class="mt-auto flex w-full items-center justify-center rounded-xl bg-royal py-3.5 text-base font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal">
             Download for Android
-          </button>
+          </a>
         </article>
 
         <article class="flex min-h-72 flex-col rounded-3xl border border-slate-300 bg-slate-100/90 p-6 sm:p-8">
@@ -1281,10 +1274,13 @@
         <span class="checkout-progress-step" data-progress-step="4">4</span>
       </div>
 
+      <div id="checkoutTimeoutNotice" class="checkout-timeout hidden">
+        <strong>Checkout time ran out</strong>
+        <p>Your progress is saved in this browser. Start checkout again.</p>
+      </div>
+
       <!-- Modal Body -->
       <div class="checkout-modal-body p-6 overflow-y-auto flex-1">
-        <p id="paymentQuoteStatus" class="payment-quote-status" role="status" aria-live="polite">Live USD quotes will load when checkout opens.</p>
-
         <!-- STEP 1: Choose Payment Method -->
         <div id="checkoutStep1">
           <section class="payment-choice-section">
@@ -1296,10 +1292,6 @@
             <h4 class="payment-choice-heading">2. Network</h4>
             <div id="networkOptions" class="payment-choice-list"></div>
           </section>
-
-          <p id="paymentPriceNote" class="payment-conversion-note">
-            Checkout price: $199.00 USD. Live indicative USD prices are fetched for non-stablecoin options; USDT remains a fixed amount.
-          </p>
 
           <button
             type="button"
@@ -1355,6 +1347,21 @@
             <p id="whatsappError" class="hidden text-xs text-rose-600 mb-3">Enter a valid WhatsApp number, including its country code.</p>
           </div>
 
+          <div class="checkout-option-row">
+            <label for="tradingAccount">Trading account <span class="text-slate-500 font-normal">Optional</span></label>
+            <select id="tradingAccount" name="tradingAccount">
+              <option value="">Select account</option>
+              <option value="mt4">MetaTrader 4</option>
+              <option value="mt5">MetaTrader 5</option>
+              <option value="ctrader">cTrader</option>
+            </select>
+          </div>
+
+          <label class="checkout-acceptance">
+            <input type="checkbox" id="acceptLicenseTerms" />
+            <span>I accept the license, refund and privacy terms, and I understand this is software, not an investment with guaranteed returns.</span>
+          </label>
+
           <div class="flex gap-3 mt-5">
             <button
               type="button"
@@ -1366,7 +1373,8 @@
             <button
               type="button"
               id="btnToStep3"
-              class="w-2/3 py-3 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm transition"
+              class="w-2/3 py-3 rounded-xl bg-royal hover:bg-royalDark text-white font-semibold text-sm transition disabled:cursor-not-allowed disabled:opacity-50"
+              disabled
             >
               Continue to Payment &rarr;
             </button>
@@ -1488,12 +1496,13 @@
             </div>
           </div>
 
-          <div class="rounded-2xl border border-hairline bg-white p-5">
-            <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Need help?</p>
-            <h5 class="font-display font-bold text-navy text-lg mb-2">Talk to us on Telegram</h5>
-            <p class="text-sm text-slate-600 leading-relaxed mb-4">Questions about checkout or activation? We will never ask for your password, seed phrase, or private key.</p>
-            <a href="https://t.me/Gordon_Bryant_Ai" target="_blank" rel="noopener noreferrer" class="font-semibold text-royal hover:underline">@Gordon_Bryant_Ai</a>
-          </div>
+        </div>
+
+        <div class="rounded-2xl border border-hairline bg-white p-5 mt-6">
+          <p class="text-xs font-bold uppercase tracking-wider text-royal mb-2">Need help?</p>
+          <h5 class="font-display font-bold text-navy text-lg mb-2">Talk to us on Telegram</h5>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">Questions about checkout or activation? We will never ask for your password, seed phrase, or private key.</p>
+          <a href="https://t.me/Gordon_Bryant_Ai" target="_blank" rel="noopener noreferrer" class="font-semibold text-royal hover:underline">@Gordon_Bryant_Ai</a>
         </div>
       </div>
     </div>
@@ -1731,7 +1740,6 @@
       let selectedNetwork = selectedCoin.networks[0];
       const coinOptions = document.getElementById('coinOptions');
       const networkOptions = document.getElementById('networkOptions');
-      const quoteStatus = document.getElementById('paymentQuoteStatus');
       const quoteApiUrl = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,solana,ethereum,binancecoin&vs_currencies=usd&precision=full';
       const quoteRefreshMs = 60_000;
       const quoteTimeoutMs = 8_000;
@@ -1795,27 +1803,6 @@
         });
       }
 
-      function setQuoteStatus(message, isError = false) {
-        quoteStatus.textContent = message;
-        quoteStatus.classList.toggle('is-error', isError);
-      }
-
-      function updatePaymentPriceNote() {
-        const note = document.getElementById('paymentPriceNote');
-        if (quoteError) {
-          note.textContent =
-            `Checkout price: ${licensePriceDisplay} USD. The latest live price request failed; select USDT or retry before sending a non-stablecoin payment.`;
-          return;
-        }
-        if (!liveQuotes) {
-          note.textContent =
-            `Checkout price: ${licensePriceDisplay} USD. Fetching live USD prices for BTC, SOL, ETH, and BNB. USDT remains a fixed ${licensePriceUsd.toFixed(2)} USDT.`;
-          return;
-        }
-        note.textContent =
-          `Checkout price: ${licensePriceDisplay} USD. Live indicative USD prices from CoinGecko, updated ${formatQuoteTime(liveQuotes.fetchedAt)}. A fresh estimate is fetched before payment instructions; market prices can move.`;
-      }
-
       async function fetchLiveQuotes() {
         if (quoteRequest) return quoteRequest;
 
@@ -1845,14 +1832,10 @@
             liveQuotes = { prices, fetchedAt: Date.now() };
             quoteError = null;
             updateCoinAmountDescriptions();
-            updatePaymentPriceNote();
-            setQuoteStatus(`Live market prices updated ${formatQuoteTime(liveQuotes.fetchedAt)}. Estimates are indicative, not a locked exchange quote.`);
             return liveQuotes;
           } catch (error) {
             quoteError = error;
             updateCoinAmountDescriptions();
-            updatePaymentPriceNote();
-            setQuoteStatus('Could not fetch live crypto prices. Retry before paying with BTC, SOL, ETH, or BNB; USDT is still available.', true);
             throw error;
           } finally {
             clearTimeout(timeout);
@@ -1964,7 +1947,6 @@
         renderCoinOptions();
         renderNetworkOptions();
         updateCoinAmountDescriptions();
-        updatePaymentPriceNote();
         updatePaymentSummary();
       }
 
@@ -1996,9 +1978,9 @@
           if (countdownSec <= 1) {
             countdownSec = 0;
             badge.textContent = 'Refresh quote';
+            document.getElementById('checkoutTimeoutNotice').classList.remove('hidden');
             document.getElementById('paymentQuoteDetails').textContent +=
               ' This estimate is over 15 minutes old; go back and refresh before sending.';
-            setQuoteStatus('This payment estimate is over 15 minutes old. Go back and continue to refresh it before sending.', true);
             clearInterval(countdownInterval);
             return;
           }
@@ -2011,7 +1993,6 @@
 
       function startQuoteRefresh() {
         clearInterval(quoteRefreshInterval);
-        setQuoteStatus('Refreshing live BTC, SOL, ETH, and BNB prices…');
         fetchLiveQuotes().catch((error) => console.error('Live crypto quote refresh failed.', error));
         quoteRefreshInterval = setInterval(() => {
           const isSelectingCoin = !document.getElementById('checkoutStep1').classList.contains('hidden');
@@ -2024,10 +2005,13 @@
 
       function openModal() {
         quoteAttemptId += 1;
+        document.getElementById('checkoutTimeoutNotice').classList.add('hidden');
         const quoteButton = document.getElementById('btnToStep3');
         quoteButton.disabled = false;
         quoteButton.textContent = 'Continue to Payment →';
         activeQuote = null;
+        document.getElementById('acceptLicenseTerms').checked = false;
+        document.getElementById('btnToStep3').disabled = true;
         renderPaymentOptions();
         setCheckoutStep(1);
         modal.classList.add('open');
@@ -2042,6 +2026,8 @@
         clearInterval(countdownInterval);
         clearInterval(quoteRefreshInterval);
         activeQuote = null;
+        document.getElementById('acceptLicenseTerms').checked = false;
+        document.getElementById('btnToStep3').disabled = true;
         const quoteButton = document.getElementById('btnToStep3');
         quoteButton.disabled = false;
         quoteButton.textContent = 'Continue to Payment →';
@@ -2076,6 +2062,10 @@
       });
       updateDeliveryMethod();
 
+      document.getElementById('acceptLicenseTerms').addEventListener('change', (event) => {
+        document.getElementById('btnToStep3').disabled = !event.target.checked;
+      });
+
       document.getElementById('btnToStep3').addEventListener('click', async (event) => {
         const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked').value;
         const emailInput = document.getElementById('deliveryEmail');
@@ -2106,11 +2096,6 @@
         const originalButtonText = button.textContent;
         button.disabled = true;
         button.textContent = 'Refreshing live quote…';
-        setQuoteStatus(
-          coinForQuote.priceId
-            ? `Fetching a fresh USD quote for ${coinForQuote.symbol} before showing payment instructions…`
-            : 'Preparing the fixed USDT checkout amount…'
-        );
         try {
           let nextQuote;
           if (coinForQuote.priceId) {
@@ -2138,20 +2123,11 @@
           if (attemptId !== quoteAttemptId || !modal.classList.contains('open')) return;
           activeQuote = nextQuote;
           updatePaymentSummary();
-          setQuoteStatus(
-            coinForQuote.priceId
-              ? `Payment estimate refreshed ${formatQuoteTime(nextQuote.fetchedAt)}. Confirm the displayed amount before sending; market rates can move.`
-              : 'USDT checkout amount is fixed; no live coin conversion is used.'
-          );
           setCheckoutStep(3);
           startCountdown();
         } catch (error) {
           if (attemptId !== quoteAttemptId || !modal.classList.contains('open')) return;
           activeQuote = null;
-          setQuoteStatus(
-            `Could not get a fresh quote for ${coinForQuote.symbol}. Retry, or choose USDT instead.`,
-            true
-          );
           console.error('Unable to fetch a current payment quote.', error);
         } finally {
           if (attemptId === quoteAttemptId) {
@@ -2172,7 +2148,6 @@
         clearInterval(countdownInterval);
         activeQuote = null;
         updatePaymentSummary();
-        setQuoteStatus('Continue to Payment to fetch a fresh estimate before sending.');
         setCheckoutStep(2);
       });
 
@@ -2252,5 +2227,6 @@
       if (new URLSearchParams(window.location.search).get('checkout') === '1') openModal();
     });
   </script>
+  <script src="/i18n.js"></script>
 </body>
 </html>
